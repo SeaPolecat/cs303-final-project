@@ -1,6 +1,6 @@
 # Front end — how it fits together
 
-Design: Figma "CS303 Final — Dice Chess UI", page **V2 · Device** (key screens, components, interaction states).
+Design: [Figma — Dice Chess UI](https://www.figma.com/design/9lWZhY12EELfeldmqo5ztc), page **V2 · Device**.
 
 ## Run it
 
@@ -31,15 +31,6 @@ See **[INTEGRATION.md](INTEGRATION.md)**: every port, its owner, inputs, outputs
 
 ## Styling
 
-React + **styled-components** (course style). No CSS files.
-
-- `lib/theme.ts` — all colours, timings and font stacks as plain TS objects. Use them inside styled blocks: `color: ${colors.ink};`. No CSS `var(--…)` and no hex codes in components.
-- `lib/fonts.ts` — the four next/font fonts.
-- `components/GlobalStyle.tsx` — `createGlobalStyle`: reset, page background, focus ring.
-- `components/ui.tsx` — shared pieces: `Page`, `Oled*`, `Button`, `Field`, `TextButton`.
-- Each component keeps its own `styled.*` blocks at the top of the file; states use `$`-props (e.g. `$active`, `$selected`).
-- `components/lobby/` — lobby page pieces: `LobbyClient` (page), `CreateTable`, `LobbyStats`, `TableCell`, `time.ts`.
-- `components/game/` — game page pieces: `GameClient` (page + state), `ChessBoard`, `PlayerStrip`, `ScreenMessage`, `DuelScreen`, `MoveLog`, `GameKeys`.
-- Code style (same as MP4): a `/* comment */` above every styled block, one CSS property per line, `//` above functions and state groups, `{/* comment */}` before each JSX section. No inline `style={{}}` (one exception: the countdown bar width, which changes every second), no nested ternaries — use `if / else`.
-- Selectors: `&` = the styled component itself; `:hover` / `:active` / `:focus` / `:disabled` = states (pseudo-classes); `::before` / `::after` / `::placeholder` = extra shapes drawn by CSS (pseudo-elements, need `content: ""`). Each one has a short comment where it is used.
-- `lib/registry.tsx` + `compiler.styledComponents` in `next.config.ts` let Next.js render the styles on the server.
+- styled-components, no CSS files.
+- Colours and fonts: `lib/theme.ts`.
+- Shared pieces (buttons, screens, inputs): `components/ui.tsx`.
