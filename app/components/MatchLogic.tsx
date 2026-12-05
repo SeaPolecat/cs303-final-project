@@ -2,6 +2,25 @@
 import {MatchProps} from "@/types";
 import getCollection from "@/db";
 
+
+
+
+
+
+// Await for changes from the DB, keep refreshing
+function Awaiter(initial){
+
+
+
+    let current = await getCollection("match-collection");
+    while (current === initial){
+        setTimeout(await getCollection("match-collection"),3000);
+    } //Keep refreshing every few seconds
+
+}
+
+
+//Actual logic, check if there are 2 players, and if there is, redirect to actual Match code under [match]
 export default async function MatchLogic(host:string, player:string){
     //check if there are two players / if the player is one of these 2 players
 

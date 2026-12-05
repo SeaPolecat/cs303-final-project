@@ -1,6 +1,7 @@
 "use server"
 import {MatchProps} from "@/types";
 import getCollection from "@/db";
+import MatchLogic from "@/app/components/MatchLogic";
 
 
 export default async function JoinGame(host:string, player2:string) {
@@ -21,6 +22,7 @@ export default async function JoinGame(host:string, player2:string) {
         if (matches[i].host == host) {
             if (matches[i].player2 != "Empty"){
                 throw new Error ("Game is Already Full");
+                //If there are already 2 players, don't add another player
             }
             if (host == player2) {
                 return MatchLogic(host, host);
