@@ -1,31 +1,14 @@
-import {listMatches} from "@/db";
-import {MatchProps} from "@/types";
-import styled from "styled-components";
+// Dice Chess · app/page.tsx
+// Written by Siyu (front end). Route "/" (lobby). Server component: loads the first table list.
 
+import LobbyClient from "@/components/lobby/LobbyClient";
+import { listLobbies, serverTime } from "@/lib/api";
 
-const MatchCard = styled.main`
-    width: 80vw;
-    margin: auto;
-    background-color: aquamarine;
-`;
+export const dynamic = "force-dynamic";
 
+// Lobby page: the server loads the first list, the client keeps it fresh
+export default async function Home() {
+    const [lobbies, now] = await Promise.all([listLobbies(), serverTime()]);
 
-export default function Home() {
-    const matches = listMatches();
-
-
-    // Handle error and loading
-    if (!matches) return <div>Loading...</div>;
-
-    return (
-        <div>
-            <h3>
-                Create a new match or whatever here HTML PART
-            </h3>
-            <h3> Current Matches:</h3>
-            <div id={"match container"}>
-                List all the Matches here, and press a join button on them to trigger Join component
-            </div>
-        </div>
-    );
+    return <LobbyClient initial={lobbies} serverNow={now} />;
 }
