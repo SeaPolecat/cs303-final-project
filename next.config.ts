@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
   cacheComponents: false,
   partialPrefetching: false,
   reactCompiler: true,
+  // styled-components: stable class names on server and client
+  compiler: { styledComponents: true },
 };
 
 export default nextConfig;
