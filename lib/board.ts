@@ -1,3 +1,5 @@
+// by Wayne (not chatgpt)
+
 enum Kind {
     PAWN = 'P',
     ROOK = 'R',
