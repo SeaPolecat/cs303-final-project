@@ -1,7 +1,7 @@
-import {listMatches} from "@/db";
-import {MatchProps} from "@/types";
-import styled from "styled-components";
+"use client"
 
+import {listMatches} from "@/db";
+import styled from "styled-components";
 
 const MatchCard = styled.main`
     width: 80vw;
@@ -21,6 +21,7 @@ export default function Home() {
         <div>
             <h3>
                 Create a new match or whatever here HTML PART
+                use CreateLobby
             </h3>
             <h3> Current Matches:</h3>
             <div id={"match container"}>

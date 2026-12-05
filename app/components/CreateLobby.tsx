@@ -1,7 +1,7 @@
 "use server"
 import {MatchProps} from "@/types";
 import getCollection from "@/db";
-import WaitForPlayerTwoJoin from "./WaitForPlayerTwoJoin";
+import MatchLogic from "@/app/components/MatchLogic";
 
 
 export default async function createMatch(host:string){
