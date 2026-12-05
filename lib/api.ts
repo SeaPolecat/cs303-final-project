@@ -1,0 +1,151 @@
+"use server";
+
+// ==================================================================
+// Dice Chess · lib/api.ts
+// Interface written by Siyu (front end).
+//
+// THE PORT BETWEEN FRONT END AND BACK END.
+// The front end calls ONLY these functions. Each one is a Server
+// Action ("use server"): the UI calls it like a normal async function
+// and Next.js sends the request to the server for us.
+//
+// Right now every function forwards to lib/mock.ts (in-memory fake).
+//
+// To connect the real back end:
+//   1. Replace the line `return mock.xxx(...)` with your MongoDB code.
+//   2. Keep the function name, the arguments and the return type.
+//   3. Return plain objects (no MongoDB ObjectId / _id), because
+//      Server Actions can only send plain JSON to the browser.
+//
+// Owners:  Alex    -> lobby + match + move functions (server/client)
+//          Ethanol -> database collection + who the player is (auth)
+//          Wayne   -> rules used inside sendMove (lib/rules.ts)
+// Full description with examples: INTEGRATION.md
+// ==================================================================
+
+import { Lobby, Match, MoveResult } from "@/lib/game";
+import * as mock from "@/lib/mock";
+
+// Answer for actions that either work or explain why not
+type Created = { id: string } | { error: string };
+
+/* ---------- Lobby ---------- */
+
+/**
+ * Server clock in milliseconds.
+ * The lobby uses it so the first countdown on the server and in the
+ * browser match (no hydration warning).
+ *
+ * Owner: done, no change needed.
+ */
+export async function serverTime(): Promise<number> {
+    return Date.now();
+}
+
+/**
+ * All tables still waiting for a second player, closing soonest first.
+ * Tables older than 300 s must not be returned (and may be deleted).
+ *
+ * Used by: app/page.tsx (first load), LobbyClient (every 10 s)
+ * Owner:   Alex / Ethanol
+ * DB:      find matches with status "waiting" and expiresAt > now,
+ *          then map each one to a Lobby (id, name, host, createdAt, expiresAt).
+ */
+export async function listLobbies(): Promise<Lobby[]> {
+    return mock.listLobbies();
+}
+
+/**
+ * Host creates a table. Alex's plan: { host_id }.
+ *
+ * @param name  table name typed by the host. Rule: /^[a-z0-9-]{1,24}$/
+ *              after trim + lowercase. Also used as the match id (URL).
+ * @param host  player name of the host
+ * @returns     { id } on success -> UI opens /play/<id>
+ *              { error } shown under the form, e.g.
+ *              "That table name is taken."
+ *
+ * Used by: components/lobby/CreateTable.tsx
+ * Owner:   Alex / Ethanol
+ * DB:      insert a new Match document (status "waiting",
+ *          expiresAt = now + 300 s, starting board, turn "white").
+ */
+export async function createLobby(name: string, host: string): Promise<Created> {
+    return mock.createLobby(name, host);
+}
+
+/**
+ * Host removes their own table before anyone joins.
+ * Do nothing if the table is already playing or the caller is not the host.
+ *
+ * Used by: GameKeys "cancel table"
+ * Owner:   Alex / Ethanol
+ * DB:      delete the match if status "waiting" and host matches.
+ */
+export async function cancelLobby(id: string, host: string): Promise<void> {
+    return mock.cancelLobby(id, host);
+}
+
+/**
+ * Second player joins. Alex's plan: { host_id, join_id }.
+ * Colours are random. The host (or the joiner coming back) just gets { id }.
+ *
+ * @returns { id } -> UI opens /play/<id>
+ *          { error } e.g. "Someone else joined first."
+ *
+ * Used by: LobbyClient (table cell), GameClient (join button on the table page)
+ * Owner:   Alex / Ethanol
+ * DB:      set join, white, black, status "playing" in ONE update,
+ *          only if status is still "waiting" (so two people can't both join).
+ */
+export async function joinLobby(id: string, player: string): Promise<Created> {
+    return mock.joinLobby(id, player);
+}
+
+/* ---------- Game ---------- */
+
+/**
+ * Full state of one match, or null if it doesn't exist.
+ * The game page calls this EVERY SECOND (polling) to see the
+ * opponent's move, so keep it a single quick read.
+ *
+ * Used by: components/game/GameClient.tsx
+ * Owner:   Alex / Ethanol
+ * DB:      findOne by id, return it as a Match (without _id).
+ */
+export async function getMatch(id: string): Promise<Match | null> {
+    return mock.getMatch(id);
+}
+
+/**
+ * Player moves a piece. Alex's plan: { Cur_loc, Move_loc }.
+ *
+ * The server must:
+ *   1. check it's this player's turn and their piece
+ *   2. check the move with legalMoves() from lib/rules.ts
+ *   3. if the target square has a piece -> rollDuel() and apply the result
+ *   4. pawn on the last rank -> queen
+ *   5. save board, turn, moveNo, lastMove, lastDuel, log
+ *   6. a missing king -> status "finished", winner, endReason "king"
+ *
+ * @returns MoveResult { State, turn, Dice_host, Dice_join, Pieces_loc, message? }
+ *          State "error" + message -> UI shows "ILLEGAL MOVE" and the message.
+ *
+ * Used by: components/game/GameClient.tsx
+ * Owner:   Alex (logic) + Wayne (rules) + Ethanol (save)
+ * Reference implementation: sendMove() in lib/mock.ts
+ */
+export async function sendMove(id: string, player: string, Cur_loc: string, Move_loc: string): Promise<MoveResult> {
+    return mock.sendMove(id, player, Cur_loc, Move_loc);
+}
+
+/**
+ * Player gives up; the other colour wins (endReason "resign").
+ * Do nothing if the match isn't being played or the caller isn't a player.
+ *
+ * Used by: GameKeys "resign" (after the second click)
+ * Owner:   Alex / Ethanol
+ */
+export async function resign(id: string, player: string): Promise<void> {
+    return mock.resign(id, player);
+}
