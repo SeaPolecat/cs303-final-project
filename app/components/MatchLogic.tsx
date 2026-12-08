@@ -1,4 +1,6 @@
+/*
 "use server"
+
 import {MatchProps} from "@/types";
 import getCollection from "@/db";
 
@@ -63,3 +65,6 @@ export default async function MatchLogic(host:string, player:string){
 
 
 }
+
+
+ */

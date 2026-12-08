@@ -1,3 +1,5 @@
+
+/*
 "use server"
 import {MatchProps} from "@/types";
 import getCollection from "@/db";
@@ -44,3 +46,6 @@ export default async function JoinGame(host:string, player2:string) {
 
 
 }
+
+
+ */
