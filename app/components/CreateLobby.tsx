@@ -1,3 +1,5 @@
+/*
+
 "use server"
 import {MatchProps} from "@/types";
 import getCollection from "@/db";
@@ -35,3 +37,6 @@ export default async function createMatch(host:string){
 
     return MatchLogic(host, host); //Redirect to [match] with host replacing [match], and wait for another to join
 }
+
+
+ */

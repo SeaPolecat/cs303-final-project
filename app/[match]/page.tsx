@@ -1,3 +1,5 @@
+/*
+
 export const dynamic = "force-dynamic";
 
 import { goToMatch } from "@/db";
@@ -13,3 +15,6 @@ export default async function JoinMatch({
 
 }
 
+
+
+ */

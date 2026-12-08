@@ -1,4 +1,7 @@
+/*
+
 import {MongoClient,Db,Collection} from 'mongodb';
+
 import {MatchProps} from "@/types";
 const MONGO_URI = process.env.MONGO_URI as string;
 
@@ -56,3 +59,6 @@ export async function goToMatch(match:string){
 
     throw new Error ("match Not Found");
 }
+
+
+ */
