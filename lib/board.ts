@@ -1,24 +1,13 @@
-// by Wayne (not chatgpt)
+// by Wayne
 
-enum Kind {
-    PAWN = 'P',
-    ROOK = 'R',
-    HORSE = 'H',
-    BISHOP = 'B',
-    QUEEN = 'Q',
-    KING = 'K',
-    EMPTY = '_',
-}
+import {Kind} from "@/lib/enums/kind";
+import {Color} from "@/lib/enums/color";
+import {Piece} from "@/lib/types/piece";
 
-enum Color {
-    WHITE = 'W',
-    BLACK = 'B',
-}
 
-type Piece = {
-    kind: Kind;
-    color: Color;
-}
+export let board: Piece[][] = [];
+export const BOARD_SIZE = 8;
+
 
 const kingRow = [
     { kind: Kind.ROOK, color: Color.BLACK },
@@ -32,13 +21,8 @@ const kingRow = [
 ]
 
 
-let board: Piece[][] = [];
-
-const BOARD_SIZE = 8;
-
-
 function flipRowColor(row: Piece[]) {
-    let newRow = structuredClone(row);
+    const newRow = structuredClone(row);
 
     for (let i = 0; i < newRow.length; i++) {
         if (newRow[i].color === Color.WHITE) {
@@ -74,8 +58,8 @@ function printBoard() {
 export function makeBoard() {
     board = [];
 
-    let pawnRow = [];
-    let emptyRow = [];
+    const pawnRow = [];
+    const emptyRow = [];
 
     for (let i = 0; i < BOARD_SIZE; i++) {
         pawnRow.push({kind: Kind.PAWN, color: Color.BLACK});
@@ -91,8 +75,11 @@ export function makeBoard() {
 
     board.push(flipRowColor(pawnRow));
     board.push(flipRowColor(kingRow));
+
+    return board;
 }
 
 
-makeBoard();
-printBoard();
+// npx tsx lib/board.ts to test this file
+// makeBoard();
+// printBoard();
