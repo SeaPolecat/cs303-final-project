@@ -4,7 +4,7 @@
 import { Suspense } from "react";
 import LoginClient from "@/components/LoginClient";
 
-// Name-only entry page. Ethanol can swap this for real sign-in later.
+// Name-only entry page. Ethan can swap this for real sign-in later.
 export default function LoginPage() {
     return (
         <Suspense>

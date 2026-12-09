@@ -1,13 +1,13 @@
 # Integration guide — connecting the back end
 
-Written by Siyu (front end). The UI is finished and runs on stand-ins. Each stand-in is a **port**: replace what is inside it, keep its name, arguments and return type, and the UI keeps working without changes.
+The UI is finished. Each part below has an owner who continues it. Keep the function names, arguments and return types, and the UI keeps working without changes.
 
-| Port | File | Owner | Stand-in today |
+| Part | File | Owner | Now |
 |---|---|---|---|
-| Server functions (lobby, match, moves) | `lib/api.ts` | Alex | forwards to `lib/mock.ts` (in-memory) |
-| Database (match documents) | `lib/api.ts` → your Mongo code | Ethanol | `lib/mock.ts` keeps matches in a `Map` |
-| Chess rules | `lib/rules.ts` | Wayne | simplified rules (no check, castling, en passant) |
-| Who the player is (auth) | `components/usePlayer.ts` | Ethanol | a name in `localStorage` |
+| Server functions (lobby, match, moves) | `lib/api.ts`, `lib/matchStore.ts` | Alex | MongoDB when `MONGO_URI` is set, otherwise memory (`lib/mock.ts`) |
+| Database (match documents) | `lib/mongo.ts` | Ethan | collection `matches` in database `chess-database` |
+| Game + chess rules | `lib/logic.ts`, `lib/rules.ts` | Wayne | simplified rules (no check, castling, en passant) |
+| Who the player is (auth) | `components/usePlayer.ts` | Ethan | a name in `localStorage` |
 
 Shared types (the contract) are in `lib/game.ts`. Do not change them without telling Siyu, because the UI reads every field.
 
@@ -27,34 +27,11 @@ All are Server Actions (`"use server"`). The UI calls them like normal async fun
 | `sendMove(id, player, Cur_loc, Move_loc)` | match id, player, `"e2"`, `"e4"` | `MoveResult` | game page | second click on a square |
 | `resign(id, player)` | match id, player name | nothing | game page key "resign" | second click (confirm) |
 
-How to switch one function from the mock to the database:
-
-```ts
-// before
-export async function getMatch(id: string): Promise<Match | null> {
-    return mock.getMatch(id);
-}
-
-// after (example)
-export async function getMatch(id: string): Promise<Match | null> {
-    const matches = await getCollection("match-collection");
-    const doc = await matches.findOne({ id });
-
-    if (!doc) {
-        return null;
-    }
-
-    // Server Actions can only send plain objects: drop Mongo's _id
-    const { _id, ...match } = doc;
-    return match as unknown as Match;
-}
-```
-
-`getCollection` is the helper already in `db.ts`. Switch functions one at a time and test after each one. When none of them calls `mock.` any more, delete `lib/mock.ts`.
+Where matches are kept: with `MONGO_URI` set (in `.env.local`, or on Vercel), `lib/api.ts` uses `lib/matchStore.ts` (MongoDB); without it, `lib/mock.ts` (memory, for a quick local test). Both use the same game rules in `lib/logic.ts`. Change the server behaviour in `lib/matchStore.ts`.
 
 ### Rules each function must keep
 
-These are things the UI relies on. The mock already does all of them, so `lib/mock.ts` is a working reference.
+These are things the UI relies on. `lib/matchStore.ts` (MongoDB) and `lib/mock.ts` (memory) both do all of them.
 
 - **Table names:** trim + lowercase, must match `/^[a-z0-9-]{1,24}$/`. The name is also the match `id` and the URL (`/play/<id>`).
 - **Errors:** return `{ error: "short sentence" }` instead of throwing. The UI shows the text as is. Messages used today: `"That table name is taken."`, `"This table was closed."`, `"Someone else joined first."`.
@@ -65,7 +42,7 @@ These are things the UI relies on. The mock already does all of them, so `lib/mo
 
 ---
 
-## 2. Database — the match document (Ethanol)
+## 2. Database — the match document (Ethan)
 
 One document per match in `match-collection`, with exactly the fields of `Match` in `lib/game.ts`:
 
@@ -109,7 +86,7 @@ Suggested index: unique on `id`.
 
 ---
 
-## 4. Auth — `components/usePlayer.ts` (Ethanol)
+## 4. Auth — `components/usePlayer.ts` (Ethan)
 
 | Function | Today | After real sign-in |
 |---|---|---|

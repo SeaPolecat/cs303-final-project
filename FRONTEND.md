@@ -19,11 +19,17 @@ Open http://localhost:3000 in **two** browser windows (one normal, one private).
 | `/` | `app/page.tsx` → `components/lobby/LobbyClient.tsx` | Open tables (5-minute countdown, refresh every 10 s), create a table, join a table |
 | `/play/<table>` | `app/play/[id]/page.tsx` → `components/game/GameClient.tsx` | Waiting for opponent, colour reveal, board, dice duel, game over |
 
-## Who did what
+## Who does what
 
-**Siyu (front end):** UI design in Figma, every page and component in `app/` (except `app/[match]`, `app/components`) and `components/`, design tokens (`lib/theme.ts`, `lib/fonts.ts`), shared types (`lib/game.ts`), the back-end interface (`lib/api.ts`), and temporary stand-ins so the UI can be played before the back end is done (`lib/mock.ts`, `lib/rules.ts`, `components/usePlayer.ts`). Every file Siyu wrote starts with a `Written by Siyu` header.
+| Part | Files | Owner |
+|---|---|---|
+| UI design (Figma) + front end | `app/` pages, `components/`, `lib/theme.ts`, `lib/fonts.ts`, `lib/registry.tsx` | Siyu |
+| Shared types | `lib/game.ts` | Siyu + Alex |
+| Server functions | `lib/api.ts`, `lib/matchStore.ts`, `lib/mock.ts` | Alex |
+| Database + sign-in | `lib/mongo.ts`, `components/usePlayer.ts` | Ethan |
+| Game and chess rules | `lib/logic.ts`, `lib/rules.ts`, `lib/board.ts`, `lib/moves.ts` | Wayne |
 
-**Alex:** `db.ts`, `types.tsx`, `app/[match]`, `app/components` (untouched by the front end).
+Each file names its owner in the comment at the top.
 
 ## Connecting the back end
 

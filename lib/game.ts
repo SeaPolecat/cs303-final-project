@@ -1,6 +1,7 @@
 // ==================================================================
 // Dice Chess · lib/game.ts
-// Written by Siyu (front end).
+// Part: shared types (front end <-> back end)
+// Owner: Siyu (front end) + Alex (server)
 //
 // Shared TYPES and small BOARD HELPERS used by the UI and the server.
 // These types are the contract between front end and back end:

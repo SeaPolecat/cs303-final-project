@@ -2,29 +2,39 @@
 
 // ==================================================================
 // Dice Chess · lib/api.ts
-// Interface written by Siyu (front end).
+// Part: server functions (front end <-> back end)
+// Owner: Alex (server). The front end (Siyu) only calls these functions.
 //
 // THE PORT BETWEEN FRONT END AND BACK END.
 // The front end calls ONLY these functions. Each one is a Server
 // Action ("use server"): the UI calls it like a normal async function
 // and Next.js sends the request to the server for us.
 //
-// Right now every function forwards to lib/mock.ts (in-memory fake).
+// Where the matches are kept:
+//   MONGO_URI set (Vercel, or .env.local) -> MongoDB, lib/matchStore.ts
+//   MONGO_URI not set (quick local test)  -> memory,  lib/mock.ts
+// Both use the same game rules (lib/logic.ts).
 //
-// To connect the real back end:
-//   1. Replace the line `return mock.xxx(...)` with your MongoDB code.
+// To change how the back end works:
+//   1. Change lib/matchStore.ts (or replace a `storage().xxx(...)` line).
 //   2. Keep the function name, the arguments and the return type.
 //   3. Return plain objects (no MongoDB ObjectId / _id), because
 //      Server Actions can only send plain JSON to the browser.
 //
 // Owners:  Alex    -> lobby + match + move functions (server/client)
-//          Ethanol -> database collection + who the player is (auth)
+//          Ethan   -> database collection + who the player is (auth)
 //          Wayne   -> rules used inside sendMove (lib/rules.ts)
 // Full description with examples: INTEGRATION.md
 // ==================================================================
 
 import { Lobby, Match, MoveResult } from "@/lib/game";
 import * as mock from "@/lib/mock";
+import * as mongo from "@/lib/matchStore";
+
+// MongoDB when MONGO_URI is set, memory otherwise
+function storage() {
+    return process.env.MONGO_URI ? mongo : mock;
+}
 
 // Answer for actions that either work or explain why not
 type Created = { id: string } | { error: string };
@@ -47,12 +57,12 @@ export async function serverTime(): Promise<number> {
  * Tables older than 300 s must not be returned (and may be deleted).
  *
  * Used by: app/page.tsx (first load), LobbyClient (every 10 s)
- * Owner:   Alex / Ethanol
+ * Owner:   Alex / Ethan
  * DB:      find matches with status "waiting" and expiresAt > now,
  *          then map each one to a Lobby (id, name, host, createdAt, expiresAt).
  */
 export async function listLobbies(): Promise<Lobby[]> {
-    return mock.listLobbies();
+    return storage().listLobbies();
 }
 
 /**
@@ -66,12 +76,12 @@ export async function listLobbies(): Promise<Lobby[]> {
  *              "That table name is taken."
  *
  * Used by: components/lobby/CreateTable.tsx
- * Owner:   Alex / Ethanol
+ * Owner:   Alex / Ethan
  * DB:      insert a new Match document (status "waiting",
  *          expiresAt = now + 300 s, starting board, turn "white").
  */
 export async function createLobby(name: string, host: string): Promise<Created> {
-    return mock.createLobby(name, host);
+    return storage().createLobby(name, host);
 }
 
 /**
@@ -79,11 +89,11 @@ export async function createLobby(name: string, host: string): Promise<Created> 
  * Do nothing if the table is already playing or the caller is not the host.
  *
  * Used by: GameKeys "cancel table"
- * Owner:   Alex / Ethanol
+ * Owner:   Alex / Ethan
  * DB:      delete the match if status "waiting" and host matches.
  */
 export async function cancelLobby(id: string, host: string): Promise<void> {
-    return mock.cancelLobby(id, host);
+    return storage().cancelLobby(id, host);
 }
 
 /**
@@ -94,12 +104,12 @@ export async function cancelLobby(id: string, host: string): Promise<void> {
  *          { error } e.g. "Someone else joined first."
  *
  * Used by: LobbyClient (table cell), GameClient (join button on the table page)
- * Owner:   Alex / Ethanol
+ * Owner:   Alex / Ethan
  * DB:      set join, white, black, status "playing" in ONE update,
  *          only if status is still "waiting" (so two people can't both join).
  */
 export async function joinLobby(id: string, player: string): Promise<Created> {
-    return mock.joinLobby(id, player);
+    return storage().joinLobby(id, player);
 }
 
 /* ---------- Game ---------- */
@@ -110,11 +120,11 @@ export async function joinLobby(id: string, player: string): Promise<Created> {
  * opponent's move, so keep it a single quick read.
  *
  * Used by: components/game/GameClient.tsx
- * Owner:   Alex / Ethanol
+ * Owner:   Alex / Ethan
  * DB:      findOne by id, return it as a Match (without _id).
  */
 export async function getMatch(id: string): Promise<Match | null> {
-    return mock.getMatch(id);
+    return storage().getMatch(id);
 }
 
 /**
@@ -132,11 +142,11 @@ export async function getMatch(id: string): Promise<Match | null> {
  *          State "error" + message -> UI shows "ILLEGAL MOVE" and the message.
  *
  * Used by: components/game/GameClient.tsx
- * Owner:   Alex (logic) + Wayne (rules) + Ethanol (save)
- * Reference implementation: sendMove() in lib/mock.ts
+ * Owner:   Alex (logic) + Wayne (rules) + Ethan (save)
+ * Game rules for a move: applyMove() in lib/logic.ts
  */
 export async function sendMove(id: string, player: string, Cur_loc: string, Move_loc: string): Promise<MoveResult> {
-    return mock.sendMove(id, player, Cur_loc, Move_loc);
+    return storage().sendMove(id, player, Cur_loc, Move_loc);
 }
 
 /**
@@ -144,8 +154,8 @@ export async function sendMove(id: string, player: string, Cur_loc: string, Move
  * Do nothing if the match isn't being played or the caller isn't a player.
  *
  * Used by: GameKeys "resign" (after the second click)
- * Owner:   Alex / Ethanol
+ * Owner:   Alex / Ethan
  */
 export async function resign(id: string, player: string): Promise<void> {
-    return mock.resign(id, player);
+    return storage().resign(id, player);
 }

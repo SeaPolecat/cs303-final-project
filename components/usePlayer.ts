@@ -4,13 +4,13 @@ import { useSyncExternalStore } from "react";
 
 // ==================================================================
 // Dice Chess · components/usePlayer.ts
-// PORT FOR: Ethanol (auth)
-// Temporary version written by Siyu (front end).
+// Part: who the player is (sign-in)
+// Owner: Ethan (auth)
 //
 // Right now the player is just a name kept in localStorage
 // (no password), so two browser windows can play each other.
 //
-// What Ethanol needs to do when real sign-in exists:
+// What Ethan needs to do when real sign-in exists:
 //   - Make usePlayer() return the signed-in user's name.
 //     Keep the return value: null = still loading, "" = not signed in,
 //     "siyu" = signed in. Every page already handles these three cases.

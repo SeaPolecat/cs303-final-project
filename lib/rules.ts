@@ -1,7 +1,7 @@
 // ==================================================================
 // Dice Chess · lib/rules.ts
-// PORT FOR: Wayne (chess logic)
-// Temporary version written by Siyu so the UI can be tested.
+// Part: chess rules
+// Owner: Wayne (chess logic). Current version is simplified.
 //
 // What Wayne needs to do:
 //   - Replace the inside of legalMoves() with the full chess rules
@@ -21,7 +21,7 @@ import { Board, Duel, colorOf, parseSquare, squareName } from "@/lib/game";
  * @returns      target squares, e.g. ["e3", "e4"]. Empty if no piece.
  *
  * Used by: components/game/GameClient.tsx (highlights),
- *          lib/mock.ts sendMove (server-side check)
+ *          lib/logic.ts applyMove (server-side check)
  */
 export function legalMoves(board: Board, from: string): string[] {
     const [r, c] = parseSquare(from);
