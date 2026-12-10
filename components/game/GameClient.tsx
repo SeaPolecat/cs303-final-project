@@ -8,7 +8,6 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import styled from "styled-components";
 import Nav from "@/components/Nav";
-import useRequirePlayer from "@/components/useRequirePlayer";
 import { Button, Oled, Page } from "@/components/ui";
 import { clock } from "@/components/lobby/time";
 import ChessBoard from "@/components/game/ChessBoard";
@@ -18,7 +17,8 @@ import DuelScreen from "@/components/game/DuelScreen";
 import MoveLog from "@/components/game/MoveLog";
 import GameKeys from "@/components/game/GameKeys";
 import { cancelLobby, getMatch, joinLobby, resign, sendMove } from "@/lib/api";
-import { Color, Duel, Match, PIECE_NAME, colorOf, parseSquare } from "@/lib/game";
+import { Color, Duel, Match, PIECE_NAME, colorOf, nameOf as seatName, parseSquare } from "@/lib/game";
+import type { PlayerIdentity } from "@/lib/types/player";
 import { legalMoves } from "@/lib/rules";
 import { colors } from "@/lib/theme";
 
@@ -132,10 +132,14 @@ type DuelView = {
     phase: "rolling" | "result";
 };
 
+type GameClientProps = {
+    id: string;                // table name from the URL
+    player: PlayerIdentity;    // signed-in player (Ethan's getPlayer())
+};
+
 // The game page
-export default function GameClient({ id }: { id: string }) {
+export default function GameClient({ id, player }: GameClientProps) {
     const router = useRouter();
-    const player = useRequirePlayer();
 
     // Server data
     const [match, setMatch] = useState<Match | null>(null);
@@ -213,21 +217,17 @@ export default function GameClient({ id }: { id: string }) {
         return () => clearInterval(timer);
     }, [duelView?.phase]);
 
-    // Redirecting to /login
-    if (!player) {
-        return null;
-    }
-
     // ---------- Derived values ----------
 
     let me: Color | null = null;
-    if (match?.white === player) {
+    if (match?.white === player.id) {
         me = "white";
-    } else if (match?.black === player) {
+    } else if (match?.black === player.id) {
         me = "black";
     }
 
-    const nameOf = (color: Color) => (color === "white" ? match?.white : match?.black) ?? "—";
+    // Display name of whoever plays this colour (the match stores ids, plus names to show)
+    const nameOf = (color: Color) => (match ? seatName(match, color) : "—");
     const myTurn = !!match && match.status === "playing" && me === match.turn && !duelView && !reveal;
     const targets = selected && match ? legalMoves(match.board, selected) : [];
     const flipped = (me === "black") !== flip;
@@ -244,7 +244,7 @@ export default function GameClient({ id }: { id: string }) {
         // Second click on a legal target: send the move
         if (selected && targets.includes(square)) {
             setSending(true);
-            const res = await sendMove(match.id, player, selected, square);
+            const res = await sendMove(match.id, selected, square);
             setSending(false);
             setSelected(null);
 
@@ -271,7 +271,7 @@ export default function GameClient({ id }: { id: string }) {
         }
 
         if (match.status === "waiting") {
-            await cancelLobby(match.id, player);
+            await cancelLobby(match.id);
             router.push("/");
             return;
         }
@@ -282,7 +282,7 @@ export default function GameClient({ id }: { id: string }) {
             return;
         }
 
-        await resign(match.id, player);
+        await resign(match.id);
         setResignArmed(false);
         receive(await getMatch(id));
     }
@@ -293,7 +293,7 @@ export default function GameClient({ id }: { id: string }) {
             return;
         }
 
-        await joinLobby(match.id, player);
+        await joinLobby(match.id);
         receive(await getMatch(id));
     }
 
@@ -347,7 +347,7 @@ export default function GameClient({ id }: { id: string }) {
             const seconds = Math.max(0, Math.ceil((match.expiresAt - now) / 1000));
 
             // Host sees the countdown
-            if (match.host === player) {
+            if (match.host === player.id) {
                 return (
                     <ScreenMessage
                         top="WAITING FOR OPPONENT"
@@ -362,7 +362,7 @@ export default function GameClient({ id }: { id: string }) {
             return (
                 <>
                     <ScreenMessage
-                        top={`${match.host.toUpperCase()}'S TABLE`}
+                        top={`${(match.hostName ?? match.host).toUpperCase()}'S TABLE`}
                         main="OPEN"
                         note="this table is waiting for a second player."
                     />
@@ -512,11 +512,11 @@ export default function GameClient({ id }: { id: string }) {
     } else if (match) {
         oppName = nameOf(oppColor);
     }
-    const hostNote = !me && match?.host === player ? ", host" : "";
+    const hostNote = !me && match?.host === player.id ? ", host" : "";
 
     return (
         <Page>
-            <Nav />
+            <Nav player={player.name} />
 
             {/* Back link, table name, connection status */}
             <Head>
@@ -555,7 +555,7 @@ export default function GameClient({ id }: { id: string }) {
 
                     <PlayerStrip
                         side="you"
-                        name={`${player} (you${hostNote})`}
+                        name={`${player.name} (you${hostNote})`}
                         color={me}
                         tag={myTag}
                         active={myTurn}

@@ -23,6 +23,7 @@ import {
     toRows,
 } from "@/lib/game";
 import { legalMoves, rollDuel } from "@/lib/rules";
+import type { PlayerIdentity } from "@/lib/types/player";
 
 // A table nobody joins closes after this many seconds
 export const LOBBY_SECONDS = 300;
@@ -43,19 +44,15 @@ export function toLobby(match: Match): Lobby {
         id: match.id,
         name: match.name,
         host: match.host,
+        hostName: match.hostName ?? match.host,
         createdAt: match.expiresAt - LOBBY_SECONDS * 1000,
         expiresAt: match.expiresAt,
     };
 }
 
 // Check the names and build a new waiting match (or say what is wrong)
-export function newMatch(name: string, host: string): Match | { error: string } {
+export function newMatch(name: string, host: PlayerIdentity): Match | { error: string } {
     const tableName = name.trim().toLowerCase();
-    const hostName = host.trim();
-
-    if (!hostName) {
-        return { error: "Pick a player name first." };
-    }
 
     if (!/^[a-z0-9-]{1,24}$/.test(tableName)) {
         return { error: "Letters, numbers and - only (max 24)." };
@@ -64,8 +61,10 @@ export function newMatch(name: string, host: string): Match | { error: string } 
     return {
         id: tableName,
         name: tableName,
-        host: hostName,
+        host: host.id,
+        hostName: host.name,
         join: null,
+        joinName: null,
         white: null,
         black: null,
         status: "waiting",
@@ -83,24 +82,25 @@ export function newMatch(name: string, host: string): Match | { error: string } 
 
 // Second player joins. Changes the match and returns the answer for the UI.
 // Colours are random.
-export function joinMatch(match: Match | null, player: string): Created {
+export function joinMatch(match: Match | null, player: PlayerIdentity): Created {
     if (!match || match.status === "finished") {
         return { error: "This table was closed." };
     }
 
     // The host opening their own table, or a player coming back
-    if (match.host === player) {
+    if (match.host === player.id) {
         return { id: match.id };
     }
     if (match.status === "playing") {
-        return match.join === player ? { id: match.id } : { error: "Someone else joined first." };
+        return match.join === player.id ? { id: match.id } : { error: "Someone else joined first." };
     }
 
     const hostIsWhite = Math.random() < 0.5;
 
-    match.join = player;
-    match.white = hostIsWhite ? match.host : player;
-    match.black = hostIsWhite ? player : match.host;
+    match.join = player.id;
+    match.joinName = player.name;
+    match.white = hostIsWhite ? match.host : player.id;
+    match.black = hostIsWhite ? player.id : match.host;
     match.status = "playing";
 
     return { id: match.id };
@@ -108,7 +108,7 @@ export function joinMatch(match: Match | null, player: string): Created {
 
 /* ---------- Game ---------- */
 
-// Which colour a player has in a match
+// Which colour a player (by id) has in a match
 function colorFor(match: Match, player: string): Color | null {
     if (match.white === player) {
         return "white";
@@ -157,9 +157,9 @@ export function result(match: Match, State: MoveResult["State"], message?: strin
 
 // Player moves a piece: { Cur_loc, Move_loc }.
 // Changes the match only when the move is allowed (State is not "error").
-export function applyMove(match: Match, player: string, Cur_loc: string, Move_loc: string): MoveResult {
+export function applyMove(match: Match, playerId: string, Cur_loc: string, Move_loc: string): MoveResult {
     // Check that this player may move this piece to that square
-    const me = colorFor(match, player);
+    const me = colorFor(match, playerId);
 
     if (match.status !== "playing" || !me) {
         return result(match, "error", "You can't move in this match.");
@@ -238,8 +238,8 @@ export function applyMove(match: Match, player: string, Cur_loc: string, Move_lo
 }
 
 // Player gives up: the other side wins. Returns false if nothing changed.
-export function resignMatch(match: Match | null, player: string): boolean {
-    const me = match ? colorFor(match, player) : null;
+export function resignMatch(match: Match | null, playerId: string): boolean {
+    const me = match ? colorFor(match, playerId) : null;
 
     if (!match || !me || match.status !== "playing") {
         return false;

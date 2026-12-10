@@ -33,7 +33,8 @@ export type Duel = {
 export type Lobby = {
     id: string;
     name: string;
-    host: string;
+    host: string;             // host's player id
+    hostName: string;         // host's display name
     createdAt: number;
     expiresAt: number;        // 300 s after createdAt
 };
@@ -44,9 +45,11 @@ export type Lobby = {
 export type Match = {
     id: string;
     name: string;
-    host: string;
-    join: string | null;      // second player (Alex's "player2")
-    white: string | null;     // player names, set when someone joins
+    host: string;             // player id (from sign-in, lib/player.ts)
+    hostName: string;         // display name
+    join: string | null;      // second player's id (Alex's "player2")
+    joinName: string | null;  // second player's display name
+    white: string | null;     // player ids, set when someone joins
     black: string | null;
     status: "waiting" | "playing" | "finished";
     expiresAt: number;
@@ -118,4 +121,17 @@ export function colorOf(cell: Cell): Color | null {
         return null;
     }
     return cell === cell.toUpperCase() ? "white" : "black";
+}
+
+// Display name of the player who has this colour ("—" while the seat is empty)
+export function nameOf(match: Match, color: Color): string {
+    const id = color === "white" ? match.white : match.black;
+
+    if (id && id === match.host) {
+        return match.hostName;
+    }
+    if (id && id === match.join) {
+        return match.joinName ?? "—";
+    }
+    return "—";
 }

@@ -12,6 +12,7 @@
 // ==================================================================
 
 import { Lobby, Match, MoveResult } from "@/lib/game";
+import type { PlayerIdentity } from "@/lib/types/player";
 import { Created, NOT_FOUND, applyMove, isExpired, joinMatch, newMatch, resignMatch, toLobby } from "@/lib/logic";
 
 /* ---------- Memory storage (lives as long as the dev server) ---------- */
@@ -51,7 +52,7 @@ export function listLobbies(): Lobby[] {
 }
 
 // Host creates a table
-export function createLobby(name: string, host: string): Created {
+export function createLobby(name: string, host: PlayerIdentity): Created {
     const match = newMatch(name, host);
 
     if ("error" in match) {
@@ -71,16 +72,16 @@ export function createLobby(name: string, host: string): Created {
 }
 
 // Host closes a table before anyone joins
-export function cancelLobby(id: string, host: string): void {
+export function cancelLobby(id: string, hostId: string): void {
     const match = store.matches.get(id);
 
-    if (match && match.status === "waiting" && match.host === host) {
+    if (match && match.status === "waiting" && match.host === hostId) {
         store.matches.delete(id);
     }
 }
 
 // Second player joins
-export function joinLobby(id: string, player: string): Created {
+export function joinLobby(id: string, player: PlayerIdentity): Created {
     removeExpired();
     return joinMatch(store.matches.get(id) ?? null, player);
 }
@@ -94,12 +95,12 @@ export function getMatch(id: string): Match | null {
 }
 
 // Player moves a piece
-export function sendMove(id: string, player: string, Cur_loc: string, Move_loc: string): MoveResult {
+export function sendMove(id: string, playerId: string, Cur_loc: string, Move_loc: string): MoveResult {
     const match = store.matches.get(id);
-    return match ? applyMove(match, player, Cur_loc, Move_loc) : NOT_FOUND;
+    return match ? applyMove(match, playerId, Cur_loc, Move_loc) : NOT_FOUND;
 }
 
 // Player gives up
-export function resign(id: string, player: string): void {
-    resignMatch(store.matches.get(id) ?? null, player);
+export function resign(id: string, playerId: string): void {
+    resignMatch(store.matches.get(id) ?? null, playerId);
 }

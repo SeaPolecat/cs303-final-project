@@ -1,11 +1,11 @@
 "use client";
 
 // Dice Chess · components/Nav.tsx
-// Written by Siyu (front end). Top navigation: brand, lobby link, player name + "change name".
+// Written by Siyu (front end). Top navigation: brand, lobby link, player name + "sign out".
 
 import Link from "next/link";
-import styled from "styled-components";
-import usePlayer from "@/components/usePlayer";
+import styled, { css } from "styled-components";
+import { signOutNow } from "@/lib/authActions";
 import { colors, motion } from "@/lib/theme";
 
 /* Top bar: items in a row, brand mark on the far right */
@@ -17,8 +17,8 @@ const Bar = styled.nav`
     padding: 26px 48px 0;
 `;
 
-/* One nav entry: thin pictogram + lowercase title + tiny sub-line (TE style) */
-const Item = styled(Link)<{ $current?: boolean }>`
+/* Shared look of a nav item (link or button) */
+const itemStyle = css<{ $current?: boolean }>`
     display: flex;
     align-items: flex-start;
     gap: 16px;
@@ -48,6 +48,17 @@ const Item = styled(Link)<{ $current?: boolean }>`
         opacity: 0.7;
         transform: translateY(1px);
     }
+`;
+
+/* One nav entry: thin pictogram + lowercase title + tiny sub-line (TE style) */
+const Item = styled(Link)<{ $current?: boolean }>`
+    ${itemStyle}
+`;
+
+/* Same look, as a button (sign out) */
+const ItemButton = styled.button<{ $current?: boolean }>`
+    ${itemStyle}
+    text-align: left;
 `;
 
 /* Nav title with a hidden underline */
@@ -110,11 +121,14 @@ export function Mark() {
     );
 }
 
-// Top navigation: brand, lobby, and who you are (click to change name)
-export default function Nav({ current, tables }: { current?: "lobby"; tables?: number }) {
+type NavProps = {
+    player: string;          // signed-in player's name (from Ethan's sign-in)
+    current?: "lobby";
+    tables?: number;
+};
 
-    // Name saved on the login page
-    const player = usePlayer();
+// Top navigation: brand, lobby, and who you are (click to sign out)
+export default function Nav({ player, current, tables }: NavProps) {
 
     // "3 open tables" under the lobby link
     let tablesText = "all open tables";
@@ -150,9 +164,9 @@ export default function Nav({ current, tables }: { current?: "lobby"; tables?: n
 
             <Spacer />
 
-            {/* Player name: click to change it */}
+            {/* Player name: click to sign out */}
             {player && (
-                <Item href="/login?change=1" title="Change your name">
+                <ItemButton type="button" title="Sign out" onClick={() => signOutNow()}>
                     <svg viewBox="0 0 48 48">
                         <circle cx="24" cy="24" r="23" {...stroke} />
                         <circle className="fill-on-hover" cx="24" cy="19" r="7" {...stroke} />
@@ -160,9 +174,9 @@ export default function Nav({ current, tables }: { current?: "lobby"; tables?: n
                     </svg>
                     <span>
                         <Title className="title">{player}</Title>
-                        <Sub>change name</Sub>
+                        <Sub>sign out</Sub>
                     </span>
-                </Item>
+                </ItemButton>
             )}
 
             <Mark />

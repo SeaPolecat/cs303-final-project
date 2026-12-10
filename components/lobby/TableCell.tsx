@@ -162,7 +162,7 @@ export default function TableCell({ lobby, seconds, mine, joining, disabled, onJ
             {/* Host */}
             <span className="host">
                 <i />
-                host · {lobby.host}
+                host · {lobby.hostName ?? lobby.host}
             </span>
 
         </Cell>

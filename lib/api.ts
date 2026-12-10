@@ -21,6 +21,9 @@
 //   3. Return plain objects (no MongoDB ObjectId / _id), because
 //      Server Actions can only send plain JSON to the browser.
 //
+// Who is calling: getPlayer() from lib/player.ts (Ethan's sign-in),
+// read from the session cookie on the server, never sent by the browser.
+//
 // Owners:  Alex    -> lobby + match + move functions (server/client)
 //          Ethan   -> database collection + who the player is (auth)
 //          Wayne   -> rules used inside sendMove (lib/rules.ts)
@@ -28,8 +31,10 @@
 // ==================================================================
 
 import { Lobby, Match, MoveResult } from "@/lib/game";
+import { NOT_FOUND } from "@/lib/logic";
 import * as mock from "@/lib/mock";
 import * as mongo from "@/lib/matchStore";
+import { getPlayer } from "@/lib/player";
 
 // MongoDB when MONGO_URI is set, memory otherwise
 function storage() {
@@ -38,6 +43,9 @@ function storage() {
 
 // Answer for actions that either work or explain why not
 type Created = { id: string } | { error: string };
+
+// Shown when the sign-in cookie is missing or expired
+const SIGN_IN_AGAIN = "Please sign in again.";
 
 /* ---------- Lobby ---------- */
 
@@ -70,7 +78,7 @@ export async function listLobbies(): Promise<Lobby[]> {
  *
  * @param name  table name typed by the host. Rule: /^[a-z0-9-]{1,24}$/
  *              after trim + lowercase. Also used as the match id (URL).
- * @param host  player name of the host
+ * The host is the signed-in player (Ethan's getPlayer()), not sent by the browser.
  * @returns     { id } on success -> UI opens /play/<id>
  *              { error } shown under the form, e.g.
  *              "That table name is taken."
@@ -80,8 +88,14 @@ export async function listLobbies(): Promise<Lobby[]> {
  * DB:      insert a new Match document (status "waiting",
  *          expiresAt = now + 300 s, starting board, turn "white").
  */
-export async function createLobby(name: string, host: string): Promise<Created> {
-    return storage().createLobby(name, host);
+export async function createLobby(name: string): Promise<Created> {
+    const player = await getPlayer();
+
+    if (!player) {
+        return { error: SIGN_IN_AGAIN };
+    }
+
+    return storage().createLobby(name, player);
 }
 
 /**
@@ -92,8 +106,12 @@ export async function createLobby(name: string, host: string): Promise<Created> 
  * Owner:   Alex / Ethan
  * DB:      delete the match if status "waiting" and host matches.
  */
-export async function cancelLobby(id: string, host: string): Promise<void> {
-    return storage().cancelLobby(id, host);
+export async function cancelLobby(id: string): Promise<void> {
+    const player = await getPlayer();
+
+    if (player) {
+        await storage().cancelLobby(id, player.id);
+    }
 }
 
 /**
@@ -108,7 +126,13 @@ export async function cancelLobby(id: string, host: string): Promise<void> {
  * DB:      set join, white, black, status "playing" in ONE update,
  *          only if status is still "waiting" (so two people can't both join).
  */
-export async function joinLobby(id: string, player: string): Promise<Created> {
+export async function joinLobby(id: string): Promise<Created> {
+    const player = await getPlayer();
+
+    if (!player) {
+        return { error: SIGN_IN_AGAIN };
+    }
+
     return storage().joinLobby(id, player);
 }
 
@@ -145,8 +169,14 @@ export async function getMatch(id: string): Promise<Match | null> {
  * Owner:   Alex (logic) + Wayne (rules) + Ethan (save)
  * Game rules for a move: applyMove() in lib/logic.ts
  */
-export async function sendMove(id: string, player: string, Cur_loc: string, Move_loc: string): Promise<MoveResult> {
-    return storage().sendMove(id, player, Cur_loc, Move_loc);
+export async function sendMove(id: string, Cur_loc: string, Move_loc: string): Promise<MoveResult> {
+    const player = await getPlayer();
+
+    if (!player) {
+        return { ...NOT_FOUND, message: SIGN_IN_AGAIN };
+    }
+
+    return storage().sendMove(id, player.id, Cur_loc, Move_loc);
 }
 
 /**
@@ -156,6 +186,10 @@ export async function sendMove(id: string, player: string, Cur_loc: string, Move
  * Used by: GameKeys "resign" (after the second click)
  * Owner:   Alex / Ethan
  */
-export async function resign(id: string, player: string): Promise<void> {
-    return storage().resign(id, player);
+export async function resign(id: string): Promise<void> {
+    const player = await getPlayer();
+
+    if (player) {
+        await storage().resign(id, player.id);
+    }
 }

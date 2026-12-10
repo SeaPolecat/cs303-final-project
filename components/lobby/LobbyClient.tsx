@@ -7,13 +7,13 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import styled from "styled-components";
 import Nav from "@/components/Nav";
-import useRequirePlayer from "@/components/useRequirePlayer";
 import CreateTable from "@/components/lobby/CreateTable";
 import LobbyStats from "@/components/lobby/LobbyStats";
 import TableCell from "@/components/lobby/TableCell";
 import { secondsLeft } from "@/components/lobby/time";
 import { Oled, OledBig, OledLabel, Page } from "@/components/ui";
 import { joinLobby, listLobbies } from "@/lib/api";
+import type { PlayerIdentity } from "@/lib/types/player";
 import { Lobby } from "@/lib/game";
 import { colors } from "@/lib/theme";
 
@@ -77,10 +77,15 @@ const EmptyWord = styled(OledBig)`
     margin-top: 14px;
 `;
 
+type LobbyClientProps = {
+    initial: Lobby[];          // first table list, loaded on the server
+    serverNow: number;         // server clock, so the first countdown matches
+    player: PlayerIdentity;    // signed-in player (Ethan's getPlayer())
+};
+
 // Lobby page: create a table or join one
-export default function LobbyClient({ initial, serverNow }: { initial: Lobby[]; serverNow: number }) {
+export default function LobbyClient({ initial, serverNow, player }: LobbyClientProps) {
     const router = useRouter();
-    const player = useRequirePlayer();
 
     // Tables from the server, and the current time for the countdowns
     const [lobbies, setLobbies] = useState(initial);
@@ -101,17 +106,12 @@ export default function LobbyClient({ initial, serverNow }: { initial: Lobby[]; 
         };
     }, []);
 
-    // No name yet: useRequirePlayer is sending us to /login
-    if (!player) {
-        return null;
-    }
-
     // Join a table, then go to its game page
     async function join(lobby: Lobby) {
         setJoining(lobby.id);
         setJoinError("");
 
-        const res = await joinLobby(lobby.id, player);
+        const res = await joinLobby(lobby.id);
 
         if ("error" in res) {
             setJoinError(`${lobby.name}: ${res.error}`);
@@ -130,13 +130,13 @@ export default function LobbyClient({ initial, serverNow }: { initial: Lobby[]; 
     return (
         <Page>
 
-            <Nav current="lobby" tables={open.length} />
+            <Nav player={player.name} current="lobby" tables={open.length} />
 
             {/* Title, create form and stats */}
             <Hero>
                 <div>
                     <Title>open tables</Title>
-                    <CreateTable player={player} />
+                    <CreateTable />
                 </div>
                 <LobbyStats open={open.length} nextSeconds={nextSeconds} />
             </Hero>
@@ -164,7 +164,7 @@ export default function LobbyClient({ initial, serverNow }: { initial: Lobby[]; 
                         key={lobby.id}
                         lobby={lobby}
                         seconds={secondsLeft(lobby, now)}
-                        mine={lobby.host === player}
+                        mine={lobby.host === player.id}
                         joining={joining === lobby.id}
                         disabled={!!joining}
                         onJoin={() => join(lobby)}

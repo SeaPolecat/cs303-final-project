@@ -50,7 +50,7 @@ const Rules = styled.p`
 `;
 
 // Create a table, then go to its game page
-export default function CreateTable({ player }: { player: string }) {
+export default function CreateTable() {
     const router = useRouter();
 
     // Table name, error message, waiting for the server, rules open
@@ -67,7 +67,7 @@ export default function CreateTable({ player }: { player: string }) {
         setCreating(true);
         setError("");
 
-        const res = await createLobby(name, player);
+        const res = await createLobby(name);
 
         if ("error" in res) {
             setError(res.error);

@@ -15,7 +15,7 @@ Open http://localhost:3000 in **two** browser windows (one normal, one private).
 
 | Route | File | What it shows |
 |---|---|---|
-| `/login` | `app/login/page.tsx` → `components/LoginClient.tsx` | Pick a name (no password). Every page sends you here first if you have no name |
+| `/login` | `app/login/page.tsx` → `components/LoginClient.tsx` | Sign in: guest nickname, GitHub or Google (Ethan's auth). Every page sends you here first if you are not signed in |
 | `/` | `app/page.tsx` → `components/lobby/LobbyClient.tsx` | Open tables (5-minute countdown, refresh every 10 s), create a table, join a table |
 | `/play/<table>` | `app/play/[id]/page.tsx` → `components/game/GameClient.tsx` | Waiting for opponent, colour reveal, board, dice duel, game over |
 
@@ -26,7 +26,8 @@ Open http://localhost:3000 in **two** browser windows (one normal, one private).
 | UI design (Figma) + front end | `app/` pages, `components/`, `lib/theme.ts`, `lib/fonts.ts`, `lib/registry.tsx` | Siyu |
 | Shared types | `lib/game.ts` | Siyu + Alex |
 | Server functions | `lib/api.ts`, `lib/matchStore.ts`, `lib/mock.ts` | Alex |
-| Database + sign-in | `lib/mongo.ts`, `components/usePlayer.ts` | Ethan |
+| Database + sign-in | `lib/mongo.ts`, `auth.ts`, `lib/player.ts`, `lib/userStore.ts` | Ethan |
+| Sign-in page + buttons | `components/LoginClient.tsx`, `lib/authActions.ts` | Siyu |
 | Game and chess rules | `lib/logic.ts`, `lib/rules.ts`, `lib/board.ts`, `lib/moves.ts` | Wayne |
 
 Each file names its owner in the comment at the top.

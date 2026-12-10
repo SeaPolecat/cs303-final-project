@@ -17,6 +17,7 @@ import { MongoServerError } from "mongodb";
 import { Lobby, Match, MoveResult } from "@/lib/game";
 import { Created, NOT_FOUND, applyMove, joinMatch, newMatch, resignMatch, result, toLobby } from "@/lib/logic";
 import { getMatches } from "@/lib/mongo";
+import type { PlayerIdentity } from "@/lib/types/player";
 
 // Read without MongoDB's _id: Server Actions can only send plain objects
 const NO_ID = { projection: { _id: 0 } } as const;
@@ -56,7 +57,7 @@ export async function listLobbies(): Promise<Lobby[]> {
 }
 
 // Host creates a table
-export async function createLobby(name: string, host: string): Promise<Created> {
+export async function createLobby(name: string, host: PlayerIdentity): Promise<Created> {
     const match = newMatch(name, host);
 
     if ("error" in match) {
@@ -85,18 +86,18 @@ export async function createLobby(name: string, host: string): Promise<Created> 
 }
 
 // Host closes a table before anyone joins
-export async function cancelLobby(id: string, host: string): Promise<void> {
+export async function cancelLobby(id: string, hostId: string): Promise<void> {
     const matches = await getMatches();
-    await matches.deleteOne({ id, status: "waiting", host });
+    await matches.deleteOne({ id, status: "waiting", host: hostId });
 }
 
 // Second player joins
-export async function joinLobby(id: string, player: string): Promise<Created> {
+export async function joinLobby(id: string, player: PlayerIdentity): Promise<Created> {
     const match = await findMatch(id);
     const answer = joinMatch(match, player);
 
     // Nothing to save: an error, the host, or a returning player
-    if ("error" in answer || !match || match.status !== "playing" || match.join !== player) {
+    if ("error" in answer || !match || match.status !== "playing" || match.join !== player.id) {
         return answer;
     }
 
@@ -104,7 +105,7 @@ export async function joinLobby(id: string, player: string): Promise<Created> {
     const matches = await getMatches();
     const saved = await matches.updateOne(
         { id, status: "waiting" },
-        { $set: { join: match.join, white: match.white, black: match.black, status: "playing" } },
+        { $set: { join: match.join, joinName: match.joinName, white: match.white, black: match.black, status: "playing" } },
     );
 
     if (saved.matchedCount === 0) {
@@ -122,7 +123,7 @@ export async function getMatch(id: string): Promise<Match | null> {
 }
 
 // Player moves a piece
-export async function sendMove(id: string, player: string, Cur_loc: string, Move_loc: string): Promise<MoveResult> {
+export async function sendMove(id: string, playerId: string, Cur_loc: string, Move_loc: string): Promise<MoveResult> {
     const match = await findMatch(id);
 
     if (!match) {
@@ -130,7 +131,7 @@ export async function sendMove(id: string, player: string, Cur_loc: string, Move
     }
 
     const readMoveNo = match.moveNo;
-    const answer = applyMove(match, player, Cur_loc, Move_loc);
+    const answer = applyMove(match, playerId, Cur_loc, Move_loc);
 
     if (answer.State === "error") {
         return answer;
@@ -149,10 +150,10 @@ export async function sendMove(id: string, player: string, Cur_loc: string, Move
 }
 
 // Player gives up
-export async function resign(id: string, player: string): Promise<void> {
+export async function resign(id: string, playerId: string): Promise<void> {
     const match = await findMatch(id);
 
-    if (!resignMatch(match, player) || !match) {
+    if (!resignMatch(match, playerId) || !match) {
         return;
     }
 
