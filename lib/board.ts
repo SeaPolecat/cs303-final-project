@@ -5,7 +5,6 @@ import {Color} from "@/lib/enums/color";
 import {Piece} from "@/lib/types/piece";
 
 
-export let board: Piece[][] = [];
 export const BOARD_SIZE = 8;
 
 
@@ -35,28 +34,28 @@ function flipRowColor(row: Piece[]) {
 }
 
 
-function printBoard() {
-    let str = ''
-
-    for (let i = 0; i < BOARD_SIZE; i++) {
-        let row = '';
-
-        for (let j = 0; j < BOARD_SIZE; j++) {
-            if (board[i][j].kind === Kind.EMPTY) {
-                row += '[__] ';
-            } else {
-                row += '[' + board[i][j].color + board[i][j].kind + '] ';
-            }
-        }
-
-        str += row + '\n';
-    }
-    console.log(str);
-}
+// function printBoard() {
+//     let str = ''
+//
+//     for (let i = 0; i < BOARD_SIZE; i++) {
+//         let row = '';
+//
+//         for (let j = 0; j < BOARD_SIZE; j++) {
+//             if (board[i][j].kind === Kind.EMPTY) {
+//                 row += '[__] ';
+//             } else {
+//                 row += '[' + board[i][j].color + board[i][j].kind + '] ';
+//             }
+//         }
+//
+//         str += row + '\n';
+//     }
+//     console.log(str);
+// }
 
 
 export function makeBoard() {
-    board = [];
+    const board = [];
 
     const pawnRow = [];
     const emptyRow = [];
@@ -78,8 +77,3 @@ export function makeBoard() {
 
     return board;
 }
-
-
-// npx tsx lib/board.ts to test this file
-// makeBoard();
-// printBoard();

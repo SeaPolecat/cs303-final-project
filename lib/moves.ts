@@ -1,14 +1,10 @@
 // by Wayne
 
 import {Piece} from "@/lib/types/piece";
-import {board, BOARD_SIZE} from "@/lib/board";
+import {BOARD_SIZE} from "@/lib/board";
 import {Kind} from "@/lib/enums/kind";
-
-
-export type Position = {
-    x: number,
-    y: number,
-}
+import {Position} from "@/lib/types/position";
+// import {revalidatePath} from "next/cache";
 
 
 function generateUpDownMoves(pos: Position) {
@@ -31,10 +27,16 @@ function generateUpDownMoves(pos: Position) {
 
 
 export function generateMoves(piece: Piece, pos: Position) {
-    const moves: Position[] = [];
+    let moves: Position[] = [];
+
+    console.log(piece.kind);
+    console.log(pos);
 
     if (piece.kind === Kind.ROOK) {
-        moves.concat(generateUpDownMoves(pos))
+        moves = moves.concat(generateUpDownMoves(pos));
     }
+
+    console.log(moves);
+
     return moves;
 }
