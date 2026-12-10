@@ -5,7 +5,6 @@ import {BOARD_SIZE} from "@/lib/board";
 import {Kind} from "@/lib/enums/kind";
 import {Position} from "@/lib/types/position";
 import {Color} from "@/lib/enums/color";
-import {retry} from "next/dist/compiled/@next/font/dist/google/retry";
 
 
 export function containsMove(m1s: Position[], m2: Position) {
@@ -27,6 +26,9 @@ function validateMove(board: Piece[][], moves: Position[], start: Position, end:
         const enemyPiece = board[end.y][end.x];
 
         if (enemyPiece.kind == Kind.EMPTY) {
+            if (myPiece.kind === Kind.PAWN && start.x !== end.x) {
+                return true;
+            }
             moves.push({x: end.x, y: end.y});
             return false;
 
@@ -34,6 +36,9 @@ function validateMove(board: Piece[][], moves: Position[], start: Position, end:
             return true;
 
         } else if(myPiece.color != enemyPiece.color) {
+            if (myPiece.kind === Kind.PAWN && start.x === end.x) {
+                return true;
+            }
             moves.push({x: end.x, y: end.y});
             return true;
         }
@@ -129,7 +134,6 @@ function generateKingMoves(board: Piece[][], moves: Position[], start: Position)
         [1, -1],
         [-1, 1]
     ]
-
     dirs.forEach((dir) => {
         validateMove(board, moves, start, {x: start.x+dir[0], y: start.y+dir[1]});
     })
@@ -147,7 +151,6 @@ function generateHorseMoves(board: Piece[][], moves: Position[], start: Position
         [1, -2],
         [-1, -2]
     ]
-
     dirs.forEach((dir) => {
         validateMove(board, moves, start, {x: start.x+dir[0], y: start.y+dir[1]});
     })
@@ -158,9 +161,38 @@ function generatePawnMoves(board: Piece[][], moves: Position[], start: Position)
     const myPiece = board[start.y][start.x];
 
     if (myPiece.color === Color.WHITE) {
-        validateMove(board, moves, start, {x: start.x, y: start.y-1});
+        const dirs = [
+            [0, -1],
+            [1, -1],
+            [-1, -1]
+        ]
+        dirs.forEach((dir) => {
+            validateMove(board, moves, start, {x: start.x+dir[0], y: start.y+dir[1]});
+        })
+        if (start.y === 6) {
+            for (let i = 1; i < 3; i++) {
+                if (validateMove(board, moves, start, {x: start.x, y: start.y-i})) {
+                    break;
+                }
+            }
+        }
+
     } else {
-        validateMove(board, moves, start, {x: start.x, y: start.y+1});
+        const dirs = [
+            [0, 1],
+            [1, 1],
+            [-1, 1]
+        ]
+        dirs.forEach((dir) => {
+            validateMove(board, moves, start, {x: start.x+dir[0], y: start.y+dir[1]});
+        })
+        if (start.y === 1) {
+            for (let i = 1; i < 3; i++) {
+                if (validateMove(board, moves, start, {x: start.x, y: start.y+i})) {
+                    break;
+                }
+            }
+        }
     }
 }
 

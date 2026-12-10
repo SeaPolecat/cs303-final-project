@@ -16,15 +16,16 @@ const BoardDiv = styled.div`
     display: grid;
     place-items: center;
     grid-template-columns: repeat(8, 1fr);
-    margin: auto;
-    color: re;
+    margin: 5vh auto auto 15vw;
 `;
 
 
 const StyledSquare = styled.button<{$pos: Position, $legal: boolean}>`
-    width: 90px;
-    height: 90px;
-    text-align: center;
+    display: flex;
+    width: 80px;
+    height: 80px;
+    justify-content: center;
+    align-items: center;
     
     background-color: ${(props) =>
         props.$legal ? "red"
@@ -40,35 +41,58 @@ const StyledSquare = styled.button<{$pos: Position, $legal: boolean}>`
 
 const PieceIcon = styled.h1<{$piece: Piece}>`
     color: ${(props => props.$piece.color === Color.WHITE ? "white" : "black")};
+    font-size: 50px;
 `;
 
 
 export default function Board() {
     const [board, setBoard] = useState<Piece[][]>(makeBoard());
+    const [start, setStart] = useState<Position>({x: -1, y: -1});
     const [moves, setMoves] = useState<Position[]>([]);
-    const [turn, setTurn] = useState<string>("W");
+    const [turnColor, setTurnColor] = useState<string>(Color.WHITE);
 
-    const [startPos, setStartPos] = useState<Position>({x: 0, y: 0});
+    function resetMove() {
+        setStart({x: -1, y: -1});
+        setMoves([]);
+    }
 
-    function startMove(pos: Position) {
-        if (containsMove(moves, pos)) {
-            endMove(pos);
-
+    function changeTurn() {
+        if (turnColor === Color.WHITE) {
+            setTurnColor(Color.BLACK);
         } else {
-            setStartPos(pos);
-            setMoves(generateMoves(board, pos));
+            setTurnColor(Color.WHITE);
         }
     }
 
-    function endMove(pos: Position) {
-        const piece = board[startPos.y][startPos.x]
+    function startMove(pos: Position) {
+        const piece = board[pos.y][pos.x];
+
+        if (piece.kind !== Kind.EMPTY && turnColor === piece.color) {
+            if (start.x !== -1) {
+                resetMove();
+            } else {
+                setStart(pos);
+                setMoves(generateMoves(board, pos));
+            }
+
+        } else if (containsMove(moves, pos)) {
+            endMove(pos);
+
+        } else {
+            resetMove();
+        }
+    }
+
+    function endMove(end: Position) {
+        const myPiece = board[start.y][start.x]
         const tempBoard = structuredClone(board);
 
-        tempBoard[startPos.y][startPos.x] = {kind: Kind.EMPTY, color: piece.color};
-        tempBoard[pos.y][pos.x] = {kind: piece.kind, color: piece.color};
-
+        tempBoard[start.y][start.x] = {kind: Kind.EMPTY, color: myPiece.color};
+        tempBoard[end.y][end.x] = {kind: myPiece.kind, color: myPiece.color};
         setBoard(tempBoard);
-        setMoves([]);
+
+        resetMove();
+        changeTurn();
     }
 
     return (
@@ -84,7 +108,7 @@ export default function Board() {
                     >
                         <PieceIcon
                             $piece={piece}
-                            // style={{color: samePos(startPos, {})}}
+                            // style={{color: samePos(start, {})}}
                         >{piece.kind}</PieceIcon>
                     </StyledSquare>
                 )
