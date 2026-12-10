@@ -5,6 +5,7 @@ import {BOARD_SIZE} from "@/lib/board";
 import {Kind} from "@/lib/enums/kind";
 import {Position} from "@/lib/types/position";
 import {Color} from "@/lib/enums/color";
+import {retry} from "next/dist/compiled/@next/font/dist/google/retry";
 
 
 export function containsMove(m1s: Position[], m2: Position) {
@@ -17,126 +18,178 @@ export function samePos(pos1: Position, pos2: Position) {
 }
 
 
-function validateMove(moves: Position[], move: Position) {
-    if (move.x < BOARD_SIZE && move.x >= 0 && move.y < BOARD_SIZE && move.y >= 0) {
-        moves.push({x: move.x, y: move.y});
-    }
-}
+function validateMove(board: Piece[][], moves: Position[], start: Position, end: Position) {
+    if (end.x >= BOARD_SIZE || end.x < 0 || end.y >= BOARD_SIZE || end.y < 0) {
+        return true;
 
+    } else if (!samePos(start, end)) {
+        const myPiece = board[start.y][start.x];
+        const enemyPiece = board[end.y][end.x];
 
-function generateCrossMoves(moves: Position[], pos: Position) {
-    for (let i = 0; i < BOARD_SIZE; i++) {
-        if (i === pos.x) {
-            continue;
+        if (enemyPiece.kind == Kind.EMPTY) {
+            moves.push({x: end.x, y: end.y});
+            return false;
+
+        } else if(myPiece.color == enemyPiece.color) {
+            return true;
+
+        } else if(myPiece.color != enemyPiece.color) {
+            moves.push({x: end.x, y: end.y});
+            return true;
         }
-        moves.push({x: i, y: pos.y})
-    }
-    for (let i = 0; i < BOARD_SIZE; i++) {
-        if (i === pos.y) {
-            continue;
-        }
-        moves.push({x: pos.x, y: i})
-    }
-}
 
-
-function generateDiagonalMoves(moves: Position[], pos: Position) {
-    let start: Position = structuredClone(pos);
-    while (start.x < BOARD_SIZE && start.y < BOARD_SIZE) {
-        if (!samePos(start, pos)) {
-            moves.push({x: start.x, y: start.y})
-        }
-        start.x += 1;
-        start.y += 1;
-    }
-
-    start = structuredClone(pos);
-    while (start.x >= 0 && start.y >= 0) {
-        if (!samePos(start, pos)) {
-            moves.push({x: start.x, y: start.y})
-        }
-        start.x -= 1;
-        start.y -= 1;
-    }
-
-    start = structuredClone(pos);
-    while (start.x < BOARD_SIZE && start.y >= 0) {
-        if (!samePos(start, pos)) {
-            moves.push({x: start.x, y: start.y})
-        }
-        start.x += 1;
-        start.y -= 1;
-    }
-
-    start = structuredClone(pos);
-    while (start.x >= 0 && start.y < BOARD_SIZE) {
-        if (!samePos(start, pos)) {
-            moves.push({x: start.x, y: start.y})
-        }
-        start.x -= 1;
-        start.y += 1;
-    }
-}
-
-
-function generateKingMoves(moves: Position[], pos: Position) {
-    validateMove(moves, {x: pos.x+1, y: pos.y});
-    validateMove(moves, {x: pos.x-1, y: pos.y});
-    validateMove(moves, {x: pos.x, y: pos.y+1});
-    validateMove(moves, {x: pos.x, y: pos.y-1});
-    validateMove(moves, {x: pos.x+1, y: pos.y+1});
-    validateMove(moves, {x: pos.x-1, y: pos.y-1});
-    validateMove(moves, {x: pos.x+1, y: pos.y-1});
-    validateMove(moves, {x: pos.x-1, y: pos.y+1});
-}
-
-
-function generateHorseMoves(moves: Position[], pos: Position) {
-    validateMove(moves, {x: pos.x+2, y: pos.y+1});
-    validateMove(moves, {x: pos.x+2, y: pos.y-1});
-    validateMove(moves, {x: pos.x-2, y: pos.y+1});
-    validateMove(moves, {x: pos.x-2, y: pos.y-1});
-    validateMove(moves, {x: pos.x+1, y: pos.y+2});
-    validateMove(moves, {x: pos.x-1, y: pos.y+2});
-    validateMove(moves, {x: pos.x+1, y: pos.y-2});
-    validateMove(moves, {x: pos.x-1, y: pos.y-2});
-}
-
-
-function generatePawnMoves(moves: Position[], piece: Piece, pos: Position) {
-    if (piece.color === Color.WHITE) {
-        validateMove(moves, {x: pos.x, y: pos.y-1});
     } else {
-        validateMove(moves, {x: pos.x, y: pos.y+1});
+        return false;
     }
 }
 
 
-export function generateMoves(board: Piece[][], pos: Position) {
+function generateCrossMoves(board: Piece[][], moves: Position[], start: Position) {
+    let temp: Position = structuredClone(start);
+    while (true) {
+        if (validateMove(board, moves, start, {x: temp.x, y: temp.y})) {
+            break;
+        }
+        temp.x += 1;
+    }
+
+    temp = structuredClone(start);
+    while (true) {
+        if (validateMove(board, moves, start, {x: temp.x, y: temp.y})) {
+            break;
+        }
+        temp.x -= 1;
+    }
+
+    temp = structuredClone(start);
+    while (true) {
+        if (validateMove(board, moves, start, {x: temp.x, y: temp.y})) {
+            break;
+        }
+        temp.y += 1;
+    }
+
+    temp = structuredClone(start);
+    while (true) {
+        if (validateMove(board, moves, start, {x: temp.x, y: temp.y})) {
+            break;
+        }
+        temp.y -= 1;
+    }
+}
+
+
+function generateDiagonalMoves(board: Piece[][], moves: Position[], start: Position) {
+    let temp: Position = structuredClone(start);
+    while (true) {
+        if (validateMove(board, moves, start, {x: temp.x, y: temp.y})) {
+            break;
+        }
+        temp.x += 1;
+        temp.y += 1;
+    }
+
+    temp = structuredClone(start);
+    while (true) {
+        if (validateMove(board, moves, start, {x: temp.x, y: temp.y})) {
+            break;
+        }
+        temp.x -= 1;
+        temp.y -= 1;
+    }
+
+    temp = structuredClone(start);
+    while (true) {
+        if (validateMove(board, moves, start, {x: temp.x, y: temp.y})) {
+            break;
+        }
+        temp.x += 1;
+        temp.y -= 1;
+    }
+
+    temp = structuredClone(start);
+    while (true) {
+        if (validateMove(board, moves, start, {x: temp.x, y: temp.y})) {
+            break;
+        }
+        temp.x -= 1;
+        temp.y += 1;
+    }
+}
+
+
+function generateKingMoves(board: Piece[][], moves: Position[], start: Position) {
+    const dirs = [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+        [1, 1],
+        [-1, -1],
+        [1, -1],
+        [-1, 1]
+    ]
+
+    dirs.forEach((dir) => {
+        validateMove(board, moves, start, {x: start.x+dir[0], y: start.y+dir[1]});
+    })
+}
+
+
+function generateHorseMoves(board: Piece[][], moves: Position[], start: Position) {
+    const dirs = [
+        [2, 1],
+        [2, -1],
+        [-2, 1],
+        [-2, -1],
+        [1, 2],
+        [-1, 2],
+        [1, -2],
+        [-1, -2]
+    ]
+
+    dirs.forEach((dir) => {
+        validateMove(board, moves, start, {x: start.x+dir[0], y: start.y+dir[1]});
+    })
+}
+
+
+function generatePawnMoves(board: Piece[][], moves: Position[], start: Position) {
+    const myPiece = board[start.y][start.x];
+
+    if (myPiece.color === Color.WHITE) {
+        validateMove(board, moves, start, {x: start.x, y: start.y-1});
+    } else {
+        validateMove(board, moves, start, {x: start.x, y: start.y+1});
+    }
+}
+
+
+export function generateMoves(board: Piece[][], start: Position) {
     const moves: Position[] = [];
-    const piece = board[pos.y][pos.x];
+    const myPiece = board[start.y][start.x];
 
-    console.log(piece.kind);
-    console.log(pos);
+    console.log(myPiece.kind);
+    console.log(start);
 
-    if (piece.kind === Kind.ROOK) {
-        generateCrossMoves(moves, pos);
+    if (myPiece.kind === Kind.ROOK) {
+        generateCrossMoves(board, moves, start);
 
-    } else if (piece.kind === Kind.BISHOP) {
-        generateDiagonalMoves(moves, pos);
+    } else if (myPiece.kind === Kind.BISHOP) {
+        generateDiagonalMoves(board, moves, start);
 
-    } else if (piece.kind === Kind.QUEEN) {
-        generateCrossMoves(moves, pos);
-        generateDiagonalMoves(moves, pos);
+    } else if (myPiece.kind === Kind.QUEEN) {
+        generateCrossMoves(board, moves, start);
+        generateDiagonalMoves(board, moves, start);
 
-    } else if (piece.kind === Kind.KING) {
-        generateKingMoves(moves, pos);
+    } else if (myPiece.kind === Kind.KING) {
+        generateKingMoves(board, moves, start);
 
-    } else if (piece.kind === Kind.HORSE) {
-        generateHorseMoves(moves, pos);
+    } else if (myPiece.kind === Kind.HORSE) {
+        generateHorseMoves(board, moves, start);
 
-    } else if (piece.kind === Kind.PAWN) {
-        generatePawnMoves(moves, piece, pos);
+    } else if (myPiece.kind === Kind.PAWN) {
+        generatePawnMoves(board, moves, start);
     }
 
     console.log(moves);
