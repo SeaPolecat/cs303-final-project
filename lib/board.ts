@@ -34,26 +34,6 @@ function flipRowColor(row: Piece[]) {
 }
 
 
-// function printBoard() {
-//     let str = ''
-//
-//     for (let i = 0; i < BOARD_SIZE; i++) {
-//         let row = '';
-//
-//         for (let j = 0; j < BOARD_SIZE; j++) {
-//             if (board[i][j].kind === Kind.EMPTY) {
-//                 row += '[__] ';
-//             } else {
-//                 row += '[' + board[i][j].color + board[i][j].kind + '] ';
-//             }
-//         }
-//
-//         str += row + '\n';
-//     }
-//     console.log(str);
-// }
-
-
 export function makeBoard() {
     const board = [];
 
@@ -65,15 +45,15 @@ export function makeBoard() {
         emptyRow.push({kind: Kind.EMPTY, color: Color.BLACK});
     }
 
-    board.push(kingRow);
-    board.push(pawnRow);
+    board.push(structuredClone(kingRow));
+    board.push(structuredClone(pawnRow));
 
     for (let i = 0; i < BOARD_SIZE - 4; i++) {
-        board.push(emptyRow);
+        board.push(structuredClone(emptyRow));
     }
 
-    board.push(flipRowColor(pawnRow));
-    board.push(flipRowColor(kingRow));
+    board.push(flipRowColor(structuredClone(pawnRow)));
+    board.push(flipRowColor(structuredClone(kingRow)));
 
     return board;
 }

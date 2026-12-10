@@ -7,12 +7,17 @@ import {Position} from "@/lib/types/position";
 import {Color} from "@/lib/enums/color";
 
 
-function samePos(pos1: Position, pos2: Position) {
+export function containsMove(m1s: Position[], m2: Position) {
+    return m1s.some((m1) => m1.x === m2.x && m1.y === m2.y);
+}
+
+
+export function samePos(pos1: Position, pos2: Position) {
     return pos1.x === pos2.x && pos1.y === pos2.y;
 }
 
 
-function addMove(moves: Position[], move: Position) {
+function validateMove(moves: Position[], move: Position) {
     if (move.x < BOARD_SIZE && move.x >= 0 && move.y < BOARD_SIZE && move.y >= 0) {
         moves.push({x: move.x, y: move.y});
     }
@@ -75,40 +80,41 @@ function generateDiagonalMoves(moves: Position[], pos: Position) {
 
 
 function generateKingMoves(moves: Position[], pos: Position) {
-    addMove(moves, {x: pos.x+1, y: pos.y});
-    addMove(moves, {x: pos.x-1, y: pos.y});
-    addMove(moves, {x: pos.x, y: pos.y+1});
-    addMove(moves, {x: pos.x, y: pos.y-1});
-    addMove(moves, {x: pos.x+1, y: pos.y+1});
-    addMove(moves, {x: pos.x-1, y: pos.y-1});
-    addMove(moves, {x: pos.x+1, y: pos.y-1});
-    addMove(moves, {x: pos.x-1, y: pos.y+1});
+    validateMove(moves, {x: pos.x+1, y: pos.y});
+    validateMove(moves, {x: pos.x-1, y: pos.y});
+    validateMove(moves, {x: pos.x, y: pos.y+1});
+    validateMove(moves, {x: pos.x, y: pos.y-1});
+    validateMove(moves, {x: pos.x+1, y: pos.y+1});
+    validateMove(moves, {x: pos.x-1, y: pos.y-1});
+    validateMove(moves, {x: pos.x+1, y: pos.y-1});
+    validateMove(moves, {x: pos.x-1, y: pos.y+1});
 }
 
 
 function generateHorseMoves(moves: Position[], pos: Position) {
-    addMove(moves, {x: pos.x+2, y: pos.y+1});
-    addMove(moves, {x: pos.x+2, y: pos.y-1});
-    addMove(moves, {x: pos.x-2, y: pos.y+1});
-    addMove(moves, {x: pos.x-2, y: pos.y-1});
-    addMove(moves, {x: pos.x+1, y: pos.y+2});
-    addMove(moves, {x: pos.x-1, y: pos.y+2});
-    addMove(moves, {x: pos.x+1, y: pos.y-2});
-    addMove(moves, {x: pos.x-1, y: pos.y-2});
+    validateMove(moves, {x: pos.x+2, y: pos.y+1});
+    validateMove(moves, {x: pos.x+2, y: pos.y-1});
+    validateMove(moves, {x: pos.x-2, y: pos.y+1});
+    validateMove(moves, {x: pos.x-2, y: pos.y-1});
+    validateMove(moves, {x: pos.x+1, y: pos.y+2});
+    validateMove(moves, {x: pos.x-1, y: pos.y+2});
+    validateMove(moves, {x: pos.x+1, y: pos.y-2});
+    validateMove(moves, {x: pos.x-1, y: pos.y-2});
 }
 
 
 function generatePawnMoves(moves: Position[], piece: Piece, pos: Position) {
     if (piece.color === Color.WHITE) {
-        addMove(moves, {x: pos.x, y: pos.y-1});
+        validateMove(moves, {x: pos.x, y: pos.y-1});
     } else {
-        addMove(moves, {x: pos.x, y: pos.y+1});
+        validateMove(moves, {x: pos.x, y: pos.y+1});
     }
 }
 
 
-export function generateMoves(piece: Piece, pos: Position) {
+export function generateMoves(board: Piece[][], pos: Position) {
     const moves: Position[] = [];
+    const piece = board[pos.y][pos.x];
 
     console.log(piece.kind);
     console.log(pos);

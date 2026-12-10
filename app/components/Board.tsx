@@ -6,8 +6,9 @@ import {useState} from "react";
 import {makeBoard} from "@/lib/board";
 import {Piece} from "@/lib/types/piece";
 import {Position} from "@/lib/types/position";
-import {generateMoves} from "@/lib/moves";
+import {containsMove, generateMoves} from "@/lib/moves";
 import {Color} from "@/lib/enums/color";
+import {Kind} from "@/lib/enums/kind";
 
 
 const BoardDiv = styled.div`
@@ -47,6 +48,29 @@ export default function Board() {
     const [moves, setMoves] = useState<Position[]>([]);
     const [turn, setTurn] = useState<string>("W");
 
+    const [startPos, setStartPos] = useState<Position>({x: 0, y: 0});
+
+    function startMove(pos: Position) {
+        if (containsMove(moves, pos)) {
+            endMove(pos);
+
+        } else {
+            setStartPos(pos);
+            setMoves(generateMoves(board, pos));
+        }
+    }
+
+    function endMove(pos: Position) {
+        const piece = board[startPos.y][startPos.x]
+        const tempBoard = structuredClone(board);
+
+        tempBoard[startPos.y][startPos.x] = {kind: Kind.EMPTY, color: piece.color};
+        tempBoard[pos.y][pos.x] = {kind: piece.kind, color: piece.color};
+
+        setBoard(tempBoard);
+        setMoves([]);
+    }
+
     return (
         <BoardDiv>{
             board.map((row, y) =>
@@ -54,11 +78,14 @@ export default function Board() {
 
                     <StyledSquare
                         key={String(x) + String(y)}
-                        onClick={() => setMoves(generateMoves(piece, {x: x, y: y}))}
+                        onClick={() => startMove({x: x, y: y})}
                         $pos={{x: x, y: y}}
-                        $legal={moves.some((move) => move.x === x && move.y === y)}
+                        $legal={containsMove(moves, {x: x, y: y})}
                     >
-                        <PieceIcon $piece={piece}>{piece.kind}</PieceIcon>
+                        <PieceIcon
+                            $piece={piece}
+                            // style={{color: samePos(startPos, {})}}
+                        >{piece.kind}</PieceIcon>
                     </StyledSquare>
                 )
             )
