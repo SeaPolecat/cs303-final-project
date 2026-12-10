@@ -11,9 +11,11 @@
 
 import { Collection, Db, MongoClient } from "mongodb";
 import { Match } from "@/lib/game";
+import {User} from "@/lib/types/user";
 
 const DB_NAME = "chess-database";
 export const MATCHES_COLLECTION = "matches";
+export const USERS_COLLECTION = "users";
 
 // Keep one client for the whole server, also across hot reloads in dev
 const cache = globalThis as unknown as { diceChessDb?: Promise<Db> };
@@ -38,4 +40,9 @@ function connect(): Promise<Db> {
 export async function getMatches(): Promise<Collection<Match>> {
     const db = await connect();
     return db.collection<Match>(MATCHES_COLLECTION);
+}
+
+export async function getUsers(): Promise<Collection<User>> {
+    const db = await connect();
+    return db.collection<User>(USERS_COLLECTION);
 }
