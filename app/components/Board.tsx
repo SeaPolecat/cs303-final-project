@@ -9,21 +9,31 @@ import {Position} from "@/lib/types/Position";
 import {containsMove, generateMoves} from "@/lib/moves";
 import {Color} from "@/lib/enums/Color";
 import {Rank} from "@/lib/enums/Rank";
+import {Button} from "@mui/material";
+
+
+const StyledHeading = styled.h2<{$turnColor: string}>`
+    margin: 1vw;
+    justify-content: center;
+    color: ${(props) => props.$turnColor};
+`;
 
 
 const InfoDiv = styled.div`
-    display: inline-block;
-    width: 20vh;
-    border: 2px solid red;
+    width: fit-content;
+    text-align: center;
+    margin: auto;
+    background-color: rosybrown;
 `;
 
 
 const BoardDiv = styled.div`
     width: fit-content;
-    display: inline-grid;
+    display: grid;
     place-items: center;
     grid-template-columns: repeat(8, 1fr);
-    margin: 5vh auto auto 15vw;
+    margin: auto;
+    border: rosybrown 15px solid;
 `;
 
 
@@ -33,6 +43,7 @@ const StyledSquare = styled.button<{$pos: Position, $legal: boolean}>`
     height: 80px;
     justify-content: center;
     align-items: center;
+    transition: 0.2s;
     
     background-color: ${(props) =>
         props.$legal ? "red"
@@ -48,7 +59,7 @@ const StyledSquare = styled.button<{$pos: Position, $legal: boolean}>`
 
 const PieceIcon = styled.h1<{$piece: Piece}>`
     color: ${(props => props.$piece.color === Color.WHITE ? "white" : "black")};
-    font-size: 50px;
+    font-size: 67px;
 `;
 
 
@@ -57,6 +68,14 @@ export default function Board() {
     const [start, setStart] = useState<Position>({x: -1, y: -1});
     const [moves, setMoves] = useState<Position[]>([]);
     const [turnColor, setTurnColor] = useState<string>(Color.WHITE);
+    const [winMsg, setWinMsg] = useState<string>('');
+
+    function restartGame() {
+        setBoard(makeBoard());
+        resetMove();
+        setTurnColor(Color.WHITE);
+        setWinMsg('');
+    }
 
     function resetMove() {
         setStart({x: -1, y: -1});
@@ -74,13 +93,12 @@ export default function Board() {
     function startMove(pos: Position) {
         const piece = board[pos.y][pos.x];
 
-        if (piece.rank !== Rank.EMPTY && turnColor === piece.color) {
-            if (start.x !== -1) {
-                resetMove();
-            } else {
-                setStart(pos);
-                setMoves(generateMoves(board, pos));
-            }
+        if (winMsg) {
+            return;
+
+        } else if (piece.rank !== Rank.EMPTY && turnColor === piece.color) {
+            setStart(pos);
+            setMoves(generateMoves(board, pos));
 
         } else if (containsMove(moves, pos)) {
             endMove(pos);
@@ -91,7 +109,8 @@ export default function Board() {
     }
 
     function endMove(end: Position) {
-        const myPiece = board[start.y][start.x]
+        const myPiece = board[start.y][start.x];
+        const enemyPiece = board[end.y][end.x];
         const tempBoard = structuredClone(board);
 
         tempBoard[start.y][start.x] = {rank: Rank.EMPTY, color: myPiece.color};
@@ -99,11 +118,29 @@ export default function Board() {
         setBoard(tempBoard);
 
         resetMove();
+
+        if (enemyPiece.rank === Rank.KING) {
+            setWinMsg(`${turnColor} Wins!`);
+            return;
+        }
         changeTurn();
     }
 
     return (
         <>
+            <InfoDiv>
+                <StyledHeading $turnColor={turnColor}>{winMsg ? '' : `${turnColor}'s Turn`}</StyledHeading>
+                <StyledHeading $turnColor={turnColor}>{winMsg}</StyledHeading>
+
+                {
+                    winMsg
+                    ? <Button variant={"contained"} onClick={restartGame}>
+                        {winMsg ? 'Restart' : ''}
+                        </Button>
+                    : ''
+                }
+            </InfoDiv>
+
             <BoardDiv>{
                 board.map((row, y) =>
                     row.map((piece, x) =>
@@ -119,10 +156,6 @@ export default function Board() {
                     )
                 )
             }</BoardDiv>
-
-            <InfoDiv>
-                hi
-            </InfoDiv>
         </>
     )
 }

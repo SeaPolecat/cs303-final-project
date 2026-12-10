@@ -1,0 +1,10 @@
+* {
+    box-sizing: border-box;
+    overscroll-behavior: none;
+    margin: 0;
+}
+
+body {
+    background-image: url("https://i.pinimg.com/1200x/bc/61/34/bc6134159fab150f1294b42169e0bd82.jpg");
+    background-size: cover;
+}

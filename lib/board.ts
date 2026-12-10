@@ -9,14 +9,14 @@ export const BOARD_SIZE = 8;
 
 
 const kingRow = [
-    { kind: Rank.ROOK, color: Color.BLACK },
-    { kind: Rank.HORSE, color: Color.BLACK },
-    { kind: Rank.BISHOP, color: Color.BLACK },
-    { kind: Rank.QUEEN, color: Color.BLACK },
-    { kind: Rank.KING, color: Color.BLACK },
-    { kind: Rank.BISHOP, color: Color.BLACK },
-    { kind: Rank.HORSE, color: Color.BLACK },
-    { kind: Rank.ROOK, color: Color.BLACK },
+    { rank: Rank.ROOK, color: Color.BLACK },
+    { rank: Rank.HORSE, color: Color.BLACK },
+    { rank: Rank.BISHOP, color: Color.BLACK },
+    { rank: Rank.QUEEN, color: Color.BLACK },
+    { rank: Rank.KING, color: Color.BLACK },
+    { rank: Rank.BISHOP, color: Color.BLACK },
+    { rank: Rank.HORSE, color: Color.BLACK },
+    { rank: Rank.ROOK, color: Color.BLACK },
 ]
 
 
@@ -41,8 +41,8 @@ export function makeBoard() {
     const emptyRow = [];
 
     for (let i = 0; i < BOARD_SIZE; i++) {
-        pawnRow.push({kind: Rank.PAWN, color: Color.BLACK});
-        emptyRow.push({kind: Rank.EMPTY, color: Color.BLACK});
+        pawnRow.push({rank: Rank.PAWN, color: Color.BLACK});
+        emptyRow.push({rank: Rank.EMPTY, color: Color.BLACK});
     }
 
     board.push(structuredClone(kingRow));

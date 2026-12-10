@@ -1,4 +1,4 @@
 export enum Color {
-    WHITE = 'W',
-    BLACK = 'B',
+    WHITE = 'White',
+    BLACK = 'Black',
 }
