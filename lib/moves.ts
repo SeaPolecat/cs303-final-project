@@ -1,4 +1,4 @@
-// by Wayne
+// by Yi Ji (Wayne) Wang
 
 import {Piece} from "@/lib/types/Piece";
 import {BOARD_SIZE} from "@/lib/board";
