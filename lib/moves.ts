@@ -7,49 +7,64 @@ import {Position} from "@/lib/types/Position";
 import {Color} from "@/lib/enums/Color";
 
 
-export function containsMove(m1s: Position[], m2: Position) {
-    return m1s.some((m1) => m1.x === m2.x && m1.y === m2.y);
+// checks whether a list of positions contains a certain position
+// (used for checking if a move is legal)
+export function containsPos(p1s: Position[], p2: Position) {
+    return p1s.some((p1) => p1.x === p2.x && p1.y === p2.y);
 }
 
 
-export function samePos(pos1: Position, pos2: Position) {
-    return pos1.x === pos2.x && pos1.y === pos2.y;
+// checks whether 2 positions are equal
+export function samePos(p1: Position, p2: Position) {
+    return p1.x === p2.x && p1.y === p2.y;
 }
 
 
+// checks whether a move (start -> end) is legal.
+// returns a dummy value (1) to indicate that we should stop checking moves in a certain direction;
+// this return value is useful for pieces that use while loops to validate moves
+// (rooks, bishops, queens, pawns on the first move)
 function validateMove(board: Piece[][], moves: Position[], start: Position, end: Position) {
+
+    // if end is out of range, stop right away
     if (end.x >= BOARD_SIZE || end.x < 0 || end.y >= BOARD_SIZE || end.y < 0) {
-        return true;
+        return 1;
 
     } else if (!samePos(start, end)) {
         const myPiece = board[start.y][start.x];
         const enemyPiece = board[end.y][end.x];
 
+        // if this move is on an empty space, we can push it into the legal moves list
         if (enemyPiece.rank == Rank.EMPTY) {
+            // special case with pawns:
+            // it can't move to empty squares diagonally, so end here
             if (myPiece.rank === Rank.PAWN && start.x !== end.x) {
-                return true;
+                return 1;
             }
             moves.push({x: end.x, y: end.y});
-            return false;
 
+        // if we see a piece with the same color, stop at the square right before it
+        // (so don't push this move)
         } else if(myPiece.color == enemyPiece.color) {
-            return true;
+            return 1;
 
+        // if we see an enemy piece, we can push this move, for capturing
         } else if(myPiece.color != enemyPiece.color) {
+            // special case with pawns:
+            // it can't capture a piece directly in front of it, so end here
             if (myPiece.rank === Rank.PAWN && start.x === end.x) {
-                return true;
+                return 1;
             }
             moves.push({x: end.x, y: end.y});
-            return true;
+            return 1;
         }
-
-    } else {
-        return false;
     }
 }
 
 
+// generates moves for a cross pattern (rooks, queens)
 function generateCrossMoves(board: Piece[][], moves: Position[], start: Position) {
+    // validate the rightward moves
     let temp: Position = structuredClone(start);
     while (true) {
         if (validateMove(board, moves, start, {x: temp.x, y: temp.y})) {
@@ -58,6 +73,7 @@ function generateCrossMoves(board: Piece[][], moves: Position[], start: Position
         temp.x += 1;
     }
 
+    // validate the leftward moves
     temp = structuredClone(start);
     while (true) {
         if (validateMove(board, moves, start, {x: temp.x, y: temp.y})) {
@@ -66,6 +82,7 @@ function generateCrossMoves(board: Piece[][], moves: Position[], start: Position
         temp.x -= 1;
     }
 
+    // validate the downward moves
     temp = structuredClone(start);
     while (true) {
         if (validateMove(board, moves, start, {x: temp.x, y: temp.y})) {
@@ -74,6 +91,7 @@ function generateCrossMoves(board: Piece[][], moves: Position[], start: Position
         temp.y += 1;
     }
 
+    // validate the upward moves
     temp = structuredClone(start);
     while (true) {
         if (validateMove(board, moves, start, {x: temp.x, y: temp.y})) {
@@ -84,7 +102,9 @@ function generateCrossMoves(board: Piece[][], moves: Position[], start: Position
 }
 
 
+// generates moves for a diagonal pattern (bishops, queens)
 function generateDiagonalMoves(board: Piece[][], moves: Position[], start: Position) {
+    // validate the down-right moves
     let temp: Position = structuredClone(start);
     while (true) {
         if (validateMove(board, moves, start, {x: temp.x, y: temp.y})) {
@@ -94,6 +114,7 @@ function generateDiagonalMoves(board: Piece[][], moves: Position[], start: Posit
         temp.y += 1;
     }
 
+    // validate the up-left moves
     temp = structuredClone(start);
     while (true) {
         if (validateMove(board, moves, start, {x: temp.x, y: temp.y})) {
@@ -103,6 +124,7 @@ function generateDiagonalMoves(board: Piece[][], moves: Position[], start: Posit
         temp.y -= 1;
     }
 
+    // validate the up-right moves
     temp = structuredClone(start);
     while (true) {
         if (validateMove(board, moves, start, {x: temp.x, y: temp.y})) {
@@ -112,6 +134,7 @@ function generateDiagonalMoves(board: Piece[][], moves: Position[], start: Posit
         temp.y -= 1;
     }
 
+    // validate the down-left moves
     temp = structuredClone(start);
     while (true) {
         if (validateMove(board, moves, start, {x: temp.x, y: temp.y})) {
@@ -123,8 +146,9 @@ function generateDiagonalMoves(board: Piece[][], moves: Position[], start: Posit
 }
 
 
+// generates moves for a king
 function generateKingMoves(board: Piece[][], moves: Position[], start: Position) {
-    const dirs = [
+    const offsets = [ // possible offsets for different moves
         [1, 0],
         [-1, 0],
         [0, 1],
@@ -134,14 +158,15 @@ function generateKingMoves(board: Piece[][], moves: Position[], start: Position)
         [1, -1],
         [-1, 1]
     ]
-    dirs.forEach((dir) => {
-        validateMove(board, moves, start, {x: start.x+dir[0], y: start.y+dir[1]});
+    offsets.forEach((offset) => {
+        validateMove(board, moves, start, {x: start.x+offset[0], y: start.y+offset[1]});
     })
 }
 
 
+// generates moves for a horse
 function generateHorseMoves(board: Piece[][], moves: Position[], start: Position) {
-    const dirs = [
+    const offsets = [ // possible offsets for different moves
         [2, 1],
         [2, -1],
         [-2, 1],
@@ -151,24 +176,28 @@ function generateHorseMoves(board: Piece[][], moves: Position[], start: Position
         [1, -2],
         [-1, -2]
     ]
-    dirs.forEach((dir) => {
-        validateMove(board, moves, start, {x: start.x+dir[0], y: start.y+dir[1]});
+    offsets.forEach((offset) => {
+        validateMove(board, moves, start, {x: start.x+offset[0], y: start.y+offset[1]});
     })
 }
 
 
+// generates moves for a pawn
 function generatePawnMoves(board: Piece[][], moves: Position[], start: Position) {
     const myPiece = board[start.y][start.x];
 
     if (myPiece.color === Color.WHITE) {
-        const dirs = [
+        const offsets = [ // possible offsets for different moves of a white pawn
             [0, -1],
             [1, -1],
             [-1, -1]
         ]
-        dirs.forEach((dir) => {
-            validateMove(board, moves, start, {x: start.x+dir[0], y: start.y+dir[1]});
+        offsets.forEach((offset) => {
+            validateMove(board, moves, start, {x: start.x+offset[0], y: start.y+offset[1]});
         })
+
+        // on a white pawn's first move, validate 1 or 2 steps forward
+        // (for loop because we might end early due to a blocked path)
         if (start.y === 6) {
             for (let i = 1; i < 3; i++) {
                 if (validateMove(board, moves, start, {x: start.x, y: start.y-i})) {
@@ -178,14 +207,17 @@ function generatePawnMoves(board: Piece[][], moves: Position[], start: Position)
         }
 
     } else {
-        const dirs = [
+        const offsets = [ // possible offsets for different moves of a black pawn
             [0, 1],
             [1, 1],
             [-1, 1]
         ]
-        dirs.forEach((dir) => {
-            validateMove(board, moves, start, {x: start.x+dir[0], y: start.y+dir[1]});
+        offsets.forEach((offset) => {
+            validateMove(board, moves, start, {x: start.x+offset[0], y: start.y+offset[1]});
         })
+
+        // on a black pawn's first move, validate 1 or 2 steps forward
+        // (for loop because we might end early due to a blocked path)
         if (start.y === 1) {
             for (let i = 1; i < 3; i++) {
                 if (validateMove(board, moves, start, {x: start.x, y: start.y+i})) {
@@ -197,6 +229,7 @@ function generatePawnMoves(board: Piece[][], moves: Position[], start: Position)
 }
 
 
+// generates a list of legal moves for a piece, given the board and a starting position
 export function generateMoves(board: Piece[][], start: Position) {
     const moves: Position[] = [];
     const myPiece = board[start.y][start.x];
@@ -204,6 +237,7 @@ export function generateMoves(board: Piece[][], start: Position) {
     console.log(myPiece.rank);
     console.log(start);
 
+    // generate the corresponding moves according to the piece's rank
     if (myPiece.rank === Rank.ROOK) {
         generateCrossMoves(board, moves, start);
 

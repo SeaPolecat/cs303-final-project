@@ -6,7 +6,7 @@ import {useState} from "react";
 import {makeBoard} from "@/lib/board";
 import {Piece} from "@/lib/types/Piece";
 import {Position} from "@/lib/types/Position";
-import {containsMove, generateMoves} from "@/lib/moves";
+import {containsPos, generateMoves} from "@/lib/moves";
 import {Color} from "@/lib/enums/Color";
 import {Rank} from "@/lib/enums/Rank";
 import {Button} from "@mui/material";
@@ -114,7 +114,7 @@ export default function Board() {
             setMoves(generateMoves(board, pos));
 
         // if you clicked a legal move, resolve (end) that move
-        } else if (containsMove(moves, pos)) {
+        } else if (containsPos(moves, pos)) {
             endMove(pos);
 
         // otherwise reset the move (u probably clicked an empty square or smth)
@@ -168,7 +168,7 @@ export default function Board() {
                             key={String(x) + String(y)}
                             onClick={() => startMove({x: x, y: y})}
                             $pos={{x: x, y: y}}
-                            $legal={containsMove(moves, {x: x, y: y})}
+                            $legal={containsPos(moves, {x: x, y: y})}
                         >
                             <PieceIcon $piece={piece}>{piece.rank}</PieceIcon>
                         </SquareDiv>

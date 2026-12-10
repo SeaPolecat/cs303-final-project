@@ -1,5 +1,6 @@
 // by Yi Ji (Wayne) Wang
 
+// the different piece ranks (types)
 export enum Rank {
     PAWN = '♟',
     ROOK = '♜',
@@ -7,5 +8,5 @@ export enum Rank {
     BISHOP = '♝',
     QUEEN = '♛',
     KING = '♚',
-    EMPTY = '',
+    EMPTY = '', // when a square has no piece on it
 }
