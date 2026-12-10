@@ -24,5 +24,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
             return token;
         },
+
+        async session({ session, token }) {
+            // add app user field to session
+            if (typeof token.userId === "string") {
+                session.user.id = token.userId;
+            }
+            return session;
+        },
     },
 });
