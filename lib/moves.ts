@@ -31,28 +31,28 @@ function validateMove(board: Piece[][], moves: Position[], start: Position, end:
         return 1;
 
     } else if (!samePos(start, end)) {
-        const myPiece = board[start.y][start.x];
-        const enemyPiece = board[end.y][end.x];
+        const startPiece = board[start.y][start.x];
+        const endPiece = board[end.y][end.x];
 
         // if this move is on an empty space, we can push it into the legal moves list
-        if (enemyPiece.rank == Rank.EMPTY) {
+        if (endPiece.rank == Rank.EMPTY) {
             // special case with pawns:
             // it can't move to empty squares diagonally, so end here
-            if (myPiece.rank === Rank.PAWN && start.x !== end.x) {
+            if (startPiece.rank === Rank.PAWN && start.x !== end.x) {
                 return 1;
             }
             moves.push({x: end.x, y: end.y});
 
         // if we see a piece with the same color, stop at the square right before it
         // (so don't push this move)
-        } else if(myPiece.color == enemyPiece.color) {
+        } else if(startPiece.color == endPiece.color) {
             return 1;
 
         // if we see an enemy piece, we can push this move, for capturing
-        } else if(myPiece.color != enemyPiece.color) {
+        } else if(startPiece.color != endPiece.color) {
             // special case with pawns:
             // it can't capture a piece directly in front of it, so end here
-            if (myPiece.rank === Rank.PAWN && start.x === end.x) {
+            if (startPiece.rank === Rank.PAWN && start.x === end.x) {
                 return 1;
             }
             moves.push({x: end.x, y: end.y});
@@ -184,9 +184,9 @@ function generateHorseMoves(board: Piece[][], moves: Position[], start: Position
 
 // generates moves for a pawn
 function generatePawnMoves(board: Piece[][], moves: Position[], start: Position) {
-    const myPiece = board[start.y][start.x];
+    const startPiece = board[start.y][start.x];
 
-    if (myPiece.color === Color.WHITE) {
+    if (startPiece.color === Color.WHITE) {
         const offsets = [ // possible offsets for different moves of a white pawn
             [0, -1],
             [1, -1],
@@ -232,29 +232,29 @@ function generatePawnMoves(board: Piece[][], moves: Position[], start: Position)
 // generates a list of legal moves for a piece, given the board and a starting position
 export function generateMoves(board: Piece[][], start: Position) {
     const moves: Position[] = [];
-    const myPiece = board[start.y][start.x];
+    const startPiece = board[start.y][start.x];
 
-    console.log(myPiece.rank);
+    console.log(startPiece.rank);
     console.log(start);
 
     // generate the corresponding moves according to the piece's rank
-    if (myPiece.rank === Rank.ROOK) {
+    if (startPiece.rank === Rank.ROOK) {
         generateCrossMoves(board, moves, start);
 
-    } else if (myPiece.rank === Rank.BISHOP) {
+    } else if (startPiece.rank === Rank.BISHOP) {
         generateDiagonalMoves(board, moves, start);
 
-    } else if (myPiece.rank === Rank.QUEEN) {
+    } else if (startPiece.rank === Rank.QUEEN) {
         generateCrossMoves(board, moves, start);
         generateDiagonalMoves(board, moves, start);
 
-    } else if (myPiece.rank === Rank.KING) {
+    } else if (startPiece.rank === Rank.KING) {
         generateKingMoves(board, moves, start);
 
-    } else if (myPiece.rank === Rank.HORSE) {
+    } else if (startPiece.rank === Rank.HORSE) {
         generateHorseMoves(board, moves, start);
 
-    } else if (myPiece.rank === Rank.PAWN) {
+    } else if (startPiece.rank === Rank.PAWN) {
         generatePawnMoves(board, moves, start);
     }
 

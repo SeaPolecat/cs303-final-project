@@ -125,18 +125,19 @@ export default function Board() {
 
     // resolves a move by moving the piece
     function endMove(end: Position) {
-        const myPiece = board[start.y][start.x];
-        const enemyPiece = board[end.y][end.x];
+        const startPiece = board[start.y][start.x];
+        const endPiece = board[end.y][end.x];
         const tempBoard = structuredClone(board);
 
         // put my piece to the end position
-        tempBoard[start.y][start.x] = {rank: Rank.EMPTY, color: myPiece.color};
-        tempBoard[end.y][end.x] = {rank: myPiece.rank, color: myPiece.color};
+        tempBoard[start.y][start.x] = {rank: Rank.EMPTY, color: startPiece.color};
+        tempBoard[end.y][end.x] = {rank: startPiece.rank, color: startPiece.color};
         setBoard(tempBoard);
 
         resetMove();
 
-        if (enemyPiece.rank === Rank.KING) {
+        // if you captured the king, you win!
+        if (endPiece.rank === Rank.KING) {
             setWinMsg(`${turnColor} Wins!`);
             return;
         }
