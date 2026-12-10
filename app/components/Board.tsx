@@ -74,7 +74,7 @@ export default function Board() {
     function startMove(pos: Position) {
         const piece = board[pos.y][pos.x];
 
-        if (piece.kind !== Rank.EMPTY && turnColor === piece.color) {
+        if (piece.rank !== Rank.EMPTY && turnColor === piece.color) {
             if (start.x !== -1) {
                 resetMove();
             } else {
@@ -94,8 +94,8 @@ export default function Board() {
         const myPiece = board[start.y][start.x]
         const tempBoard = structuredClone(board);
 
-        tempBoard[start.y][start.x] = {kind: Rank.EMPTY, color: myPiece.color};
-        tempBoard[end.y][end.x] = {kind: myPiece.kind, color: myPiece.color};
+        tempBoard[start.y][start.x] = {rank: Rank.EMPTY, color: myPiece.color};
+        tempBoard[end.y][end.x] = {rank: myPiece.rank, color: myPiece.color};
         setBoard(tempBoard);
 
         resetMove();
@@ -114,7 +114,7 @@ export default function Board() {
                             $pos={{x: x, y: y}}
                             $legal={containsMove(moves, {x: x, y: y})}
                         >
-                            <PieceIcon $piece={piece}>{piece.kind}</PieceIcon>
+                            <PieceIcon $piece={piece}>{piece.rank}</PieceIcon>
                         </StyledSquare>
                     )
                 )

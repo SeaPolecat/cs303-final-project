@@ -25,8 +25,8 @@ function validateMove(board: Piece[][], moves: Position[], start: Position, end:
         const myPiece = board[start.y][start.x];
         const enemyPiece = board[end.y][end.x];
 
-        if (enemyPiece.kind == Rank.EMPTY) {
-            if (myPiece.kind === Rank.PAWN && start.x !== end.x) {
+        if (enemyPiece.rank == Rank.EMPTY) {
+            if (myPiece.rank === Rank.PAWN && start.x !== end.x) {
                 return true;
             }
             moves.push({x: end.x, y: end.y});
@@ -36,7 +36,7 @@ function validateMove(board: Piece[][], moves: Position[], start: Position, end:
             return true;
 
         } else if(myPiece.color != enemyPiece.color) {
-            if (myPiece.kind === Rank.PAWN && start.x === end.x) {
+            if (myPiece.rank === Rank.PAWN && start.x === end.x) {
                 return true;
             }
             moves.push({x: end.x, y: end.y});
@@ -201,26 +201,26 @@ export function generateMoves(board: Piece[][], start: Position) {
     const moves: Position[] = [];
     const myPiece = board[start.y][start.x];
 
-    console.log(myPiece.kind);
+    console.log(myPiece.rank);
     console.log(start);
 
-    if (myPiece.kind === Rank.ROOK) {
+    if (myPiece.rank === Rank.ROOK) {
         generateCrossMoves(board, moves, start);
 
-    } else if (myPiece.kind === Rank.BISHOP) {
+    } else if (myPiece.rank === Rank.BISHOP) {
         generateDiagonalMoves(board, moves, start);
 
-    } else if (myPiece.kind === Rank.QUEEN) {
+    } else if (myPiece.rank === Rank.QUEEN) {
         generateCrossMoves(board, moves, start);
         generateDiagonalMoves(board, moves, start);
 
-    } else if (myPiece.kind === Rank.KING) {
+    } else if (myPiece.rank === Rank.KING) {
         generateKingMoves(board, moves, start);
 
-    } else if (myPiece.kind === Rank.HORSE) {
+    } else if (myPiece.rank === Rank.HORSE) {
         generateHorseMoves(board, moves, start);
 
-    } else if (myPiece.kind === Rank.PAWN) {
+    } else if (myPiece.rank === Rank.PAWN) {
         generatePawnMoves(board, moves, start);
     }
 

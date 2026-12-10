@@ -3,6 +3,6 @@ import {Color} from "@/lib/enums/Color";
 
 
 export type Piece = {
-    kind: Rank,
+    rank: Rank,
     color: Color,
 }
