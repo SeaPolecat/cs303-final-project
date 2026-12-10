@@ -1,22 +1,22 @@
 // by Wayne
 
-import {Kind} from "@/lib/enums/kind";
-import {Color} from "@/lib/enums/color";
-import {Piece} from "@/lib/types/piece";
+import {Rank} from "@/lib/enums/Rank";
+import {Color} from "@/lib/enums/Color";
+import {Piece} from "@/lib/types/Piece";
 
 
 export const BOARD_SIZE = 8;
 
 
 const kingRow = [
-    { kind: Kind.ROOK, color: Color.BLACK },
-    { kind: Kind.HORSE, color: Color.BLACK },
-    { kind: Kind.BISHOP, color: Color.BLACK },
-    { kind: Kind.QUEEN, color: Color.BLACK },
-    { kind: Kind.KING, color: Color.BLACK },
-    { kind: Kind.BISHOP, color: Color.BLACK },
-    { kind: Kind.HORSE, color: Color.BLACK },
-    { kind: Kind.ROOK, color: Color.BLACK },
+    { kind: Rank.ROOK, color: Color.BLACK },
+    { kind: Rank.HORSE, color: Color.BLACK },
+    { kind: Rank.BISHOP, color: Color.BLACK },
+    { kind: Rank.QUEEN, color: Color.BLACK },
+    { kind: Rank.KING, color: Color.BLACK },
+    { kind: Rank.BISHOP, color: Color.BLACK },
+    { kind: Rank.HORSE, color: Color.BLACK },
+    { kind: Rank.ROOK, color: Color.BLACK },
 ]
 
 
@@ -41,8 +41,8 @@ export function makeBoard() {
     const emptyRow = [];
 
     for (let i = 0; i < BOARD_SIZE; i++) {
-        pawnRow.push({kind: Kind.PAWN, color: Color.BLACK});
-        emptyRow.push({kind: Kind.EMPTY, color: Color.BLACK});
+        pawnRow.push({kind: Rank.PAWN, color: Color.BLACK});
+        emptyRow.push({kind: Rank.EMPTY, color: Color.BLACK});
     }
 
     board.push(structuredClone(kingRow));

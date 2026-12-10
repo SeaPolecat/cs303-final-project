@@ -1,10 +1,10 @@
 // by Wayne
 
-import {Piece} from "@/lib/types/piece";
+import {Piece} from "@/lib/types/Piece";
 import {BOARD_SIZE} from "@/lib/board";
-import {Kind} from "@/lib/enums/kind";
-import {Position} from "@/lib/types/position";
-import {Color} from "@/lib/enums/color";
+import {Rank} from "@/lib/enums/Rank";
+import {Position} from "@/lib/types/Position";
+import {Color} from "@/lib/enums/Color";
 
 
 export function containsMove(m1s: Position[], m2: Position) {
@@ -25,8 +25,8 @@ function validateMove(board: Piece[][], moves: Position[], start: Position, end:
         const myPiece = board[start.y][start.x];
         const enemyPiece = board[end.y][end.x];
 
-        if (enemyPiece.kind == Kind.EMPTY) {
-            if (myPiece.kind === Kind.PAWN && start.x !== end.x) {
+        if (enemyPiece.kind == Rank.EMPTY) {
+            if (myPiece.kind === Rank.PAWN && start.x !== end.x) {
                 return true;
             }
             moves.push({x: end.x, y: end.y});
@@ -36,7 +36,7 @@ function validateMove(board: Piece[][], moves: Position[], start: Position, end:
             return true;
 
         } else if(myPiece.color != enemyPiece.color) {
-            if (myPiece.kind === Kind.PAWN && start.x === end.x) {
+            if (myPiece.kind === Rank.PAWN && start.x === end.x) {
                 return true;
             }
             moves.push({x: end.x, y: end.y});
@@ -204,23 +204,23 @@ export function generateMoves(board: Piece[][], start: Position) {
     console.log(myPiece.kind);
     console.log(start);
 
-    if (myPiece.kind === Kind.ROOK) {
+    if (myPiece.kind === Rank.ROOK) {
         generateCrossMoves(board, moves, start);
 
-    } else if (myPiece.kind === Kind.BISHOP) {
+    } else if (myPiece.kind === Rank.BISHOP) {
         generateDiagonalMoves(board, moves, start);
 
-    } else if (myPiece.kind === Kind.QUEEN) {
+    } else if (myPiece.kind === Rank.QUEEN) {
         generateCrossMoves(board, moves, start);
         generateDiagonalMoves(board, moves, start);
 
-    } else if (myPiece.kind === Kind.KING) {
+    } else if (myPiece.kind === Rank.KING) {
         generateKingMoves(board, moves, start);
 
-    } else if (myPiece.kind === Kind.HORSE) {
+    } else if (myPiece.kind === Rank.HORSE) {
         generateHorseMoves(board, moves, start);
 
-    } else if (myPiece.kind === Kind.PAWN) {
+    } else if (myPiece.kind === Rank.PAWN) {
         generatePawnMoves(board, moves, start);
     }
 

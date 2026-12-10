@@ -4,16 +4,23 @@
 import styled from "styled-components";
 import {useState} from "react";
 import {makeBoard} from "@/lib/board";
-import {Piece} from "@/lib/types/piece";
-import {Position} from "@/lib/types/position";
+import {Piece} from "@/lib/types/Piece";
+import {Position} from "@/lib/types/Position";
 import {containsMove, generateMoves} from "@/lib/moves";
-import {Color} from "@/lib/enums/color";
-import {Kind} from "@/lib/enums/kind";
+import {Color} from "@/lib/enums/Color";
+import {Rank} from "@/lib/enums/Rank";
+
+
+const InfoDiv = styled.div`
+    display: inline-block;
+    width: 20vh;
+    border: 2px solid red;
+`;
 
 
 const BoardDiv = styled.div`
     width: fit-content;
-    display: grid;
+    display: inline-grid;
     place-items: center;
     grid-template-columns: repeat(8, 1fr);
     margin: 5vh auto auto 15vw;
@@ -67,7 +74,7 @@ export default function Board() {
     function startMove(pos: Position) {
         const piece = board[pos.y][pos.x];
 
-        if (piece.kind !== Kind.EMPTY && turnColor === piece.color) {
+        if (piece.kind !== Rank.EMPTY && turnColor === piece.color) {
             if (start.x !== -1) {
                 resetMove();
             } else {
@@ -87,7 +94,7 @@ export default function Board() {
         const myPiece = board[start.y][start.x]
         const tempBoard = structuredClone(board);
 
-        tempBoard[start.y][start.x] = {kind: Kind.EMPTY, color: myPiece.color};
+        tempBoard[start.y][start.x] = {kind: Rank.EMPTY, color: myPiece.color};
         tempBoard[end.y][end.x] = {kind: myPiece.kind, color: myPiece.color};
         setBoard(tempBoard);
 
@@ -96,23 +103,26 @@ export default function Board() {
     }
 
     return (
-        <BoardDiv>{
-            board.map((row, y) =>
-                row.map((piece, x) =>
+        <>
+            <BoardDiv>{
+                board.map((row, y) =>
+                    row.map((piece, x) =>
 
-                    <StyledSquare
-                        key={String(x) + String(y)}
-                        onClick={() => startMove({x: x, y: y})}
-                        $pos={{x: x, y: y}}
-                        $legal={containsMove(moves, {x: x, y: y})}
-                    >
-                        <PieceIcon
-                            $piece={piece}
-                            // style={{color: samePos(start, {})}}
-                        >{piece.kind}</PieceIcon>
-                    </StyledSquare>
+                        <StyledSquare
+                            key={String(x) + String(y)}
+                            onClick={() => startMove({x: x, y: y})}
+                            $pos={{x: x, y: y}}
+                            $legal={containsMove(moves, {x: x, y: y})}
+                        >
+                            <PieceIcon $piece={piece}>{piece.kind}</PieceIcon>
+                        </StyledSquare>
+                    )
                 )
-            )
-        }</BoardDiv>
+            }</BoardDiv>
+
+            <InfoDiv>
+                hi
+            </InfoDiv>
+        </>
     )
 }

@@ -1,4 +1,4 @@
-export enum Kind {
+export enum Rank {
     PAWN = '♟',
     ROOK = '♜',
     HORSE = '♞',
