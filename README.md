@@ -6,7 +6,7 @@ This is a website where you can play chess with your friends, BUTTTT we love gam
 If you roll higher, you successfully capture; but if they roll higher, you lose your piece! >:(
 
 Come check it out!
-https://dice-chess-henna.vercel.app/login?next=%2F
+[https://dice-chess-henna.vercel.app/login?next=%2F](https://dice-chess-henna.vercel.app)
 
 ## Design 🎨
 
